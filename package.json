@@ -8,6 +8,8 @@
         "check": "tsc --noEmit -p tsconfig.json",
         "test": "npm run build && node --test test/*.test.js",
         "test:live": "npm run build && ELITE_LEAGUE_LIVE_TEST=1 node --test test/live-api.test.js",
+        "lint:package": "npm run build && publint && attw --pack --profile esm-only",
+        "release": "node scripts/release.js",
         "format": "prettier --write .",
         "format:check": "prettier --check .",
         "prepublishOnly": "npm run check && npm test"
@@ -39,7 +41,9 @@
     },
     "homepage": "https://github.com/prolificjones82/elite-league-js#readme",
     "devDependencies": {
+        "@arethetypeswrong/cli": "^0.18.5",
         "prettier": "^3.9.10",
+        "publint": "^0.3.25",
         "typescript": "^7.0.2"
     }
 }
