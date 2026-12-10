@@ -23,8 +23,15 @@ export abstract class Client implements ConnectionInterface {
         return this.headers;
     }
 
+    /**
+     * Merge headers over the current ones and use them for later requests
+     * @param headers HeadersInit
+     * @returns HeadersInit
+     */
     setHeaders(headers: HeadersInit): HeadersInit {
-        return this.mergeHeaders(this.headers, headers);
+        this.headers = this.mergeHeaders(this.headers, headers);
+
+        return this.headers;
     }
 
     /**
@@ -81,9 +88,22 @@ export abstract class Client implements ConnectionInterface {
 
         const requestPath = path.startsWith('/') ? path.slice(1) : path;
         const request = await fetch(`${BASE_URL}/${requestPath}`, params);
-        const response = await request.json();
+        let response;
 
-        if (!request.ok || response.ok === false) {
+        try {
+            response = await request.json();
+        } catch (cause) {
+            // e.g. S3 answers a missing file with a 404 and an XML body
+            if (!request.ok) {
+                throw new Error(`Request failed: ${request.status} ${request.statusText}`.trim(), {
+                    cause,
+                });
+            }
+
+            throw new Error('The API returned a response that is not valid JSON.', { cause });
+        }
+
+        if (!request.ok || response?.ok === false) {
             throw new Error(response.message || 'Unknown API Error');
         }
 

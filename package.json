@@ -30,6 +30,9 @@
             "import": "./dist/index.js"
         }
     },
+    "engines": {
+        "node": ">=22"
+    },
     "publishConfig": {
         "access": "public"
     },

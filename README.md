@@ -2,11 +2,13 @@
 
 An ES module SDK for retrieving schedules and standings from the Elite League
 API. Requests use the API's public JSON endpoints and return parsed response
-data.
+data. TypeScript types are included.
+
+The package is ESM-only. From CommonJS, load it with `await import()`.
 
 ## Requirements
 
-- Node.js 18 or later (for built-in `fetch`)
+- Node.js 22 or later
 
 ## Installation
 
@@ -27,9 +29,9 @@ types from its root entry point. League values are API IDs:
 | Playoffs      |   5 |
 
 ```js
-import { ScheduleRequest, StandingsRequest } from '@prolificjones82/elite-league-js';
+import { League, ScheduleRequest, StandingsRequest } from '@prolificjones82/elite-league-js';
 
-const league = 3; // EIHL
+const league = League.EIHL; // or 3
 const season = 2026;
 
 const scheduleRequest = new ScheduleRequest(null);
@@ -58,8 +60,32 @@ Each match's `status` is returned as a display-friendly `GameStatus` value
 compare it with `GameStatus.AFTER_MATCH` or show it directly.
 
 The `league` argument is a league ID from the table above. The `season` and
-`teamId` arguments accept either a string or a number. The TypeScript response
-types are included with the package.
+`teamId` arguments accept either a string or a number.
+
+A match's `start_date` is returned as the API sends it: a string such as
+`'2025-09-17 19:30:00'`, in local time with no time zone.
+
+### Request headers
+
+Every request sends `Cache-Control: no-cache` and `Content-Type: application/json`.
+Pass an object of headers to the constructor to add to or override them, or
+`null` to use only the defaults:
+
+```js
+const scheduleRequest = new ScheduleRequest({ 'Cache-Control': 'max-age=60' });
+```
+
+### TypeScript
+
+The response types (`Schedule`, `ScheduleGame`, `Standings`, `StandingsTeam`
+and others) can be imported by name:
+
+```ts
+import { GameStatus, ScheduleRequest, type ScheduleGame } from '@prolificjones82/elite-league-js';
+
+const { matches } = await new ScheduleRequest(null).getLeagueSchedule(3, 2025);
+const results: ScheduleGame[] = matches.filter((m) => m.status === GameStatus.AFTER_MATCH);
+```
 
 Requests reject with an `Error` when the HTTP response is unsuccessful or the
 API returns an error response.
@@ -71,6 +97,7 @@ npm install
 npm run build
 npm run check
 npm test
+npm run lint:package   # publint and Are the Types Wrong?
 ```
 
 `npm test` runs mocked tests and does not require network access. To exercise the
@@ -99,3 +126,5 @@ The release script must be run from an up-to-date, clean `main` branch while log
 version to release, offering the next prerelease or stable version (and the current version if
 it isn't on npm yet). It then commits and tags the bump (`vX.Y.Z`), publishes to npm (prereleases
 under their id, e.g. `rc`, stable versions under `latest`) and pushes the commit and tag.
+
+See [CHANGELOG.md](CHANGELOG.md) for release notes.

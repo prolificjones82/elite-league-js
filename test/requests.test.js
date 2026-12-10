@@ -153,3 +153,48 @@ test('schedule status values not in GameStatus are returned unchanged', async (t
         ['SOMETHING_NEW', 'Result'],
     );
 });
+
+test('a 404 with a non-JSON body rejects with the HTTP status', async (t) => {
+    t.mock.method(
+        globalThis,
+        'fetch',
+        async () =>
+            new Response('<?xml version="1.0"?><Error><Code>NoSuchKey</Code></Error>', {
+                status: 404,
+                statusText: 'Not Found',
+                headers: { 'Content-Type': 'application/xml' },
+            }),
+    );
+
+    await assert.rejects(new StandingsRequest(null).getStandings(3, 1999), {
+        name: 'Error',
+        message: 'Request failed: 404 Not Found',
+    });
+});
+
+test('a successful response that is not JSON rejects with a clear error', async (t) => {
+    t.mock.method(globalThis, 'fetch', async () => new Response('not json', { status: 200 }));
+
+    await assert.rejects(new StandingsRequest(null).getStandings(3, 2025), {
+        name: 'Error',
+        message: 'The API returned a response that is not valid JSON.',
+    });
+});
+
+test('setHeaders stores the headers for later requests', async (t) => {
+    const calls = [];
+    t.mock.method(globalThis, 'fetch', async (...args) => {
+        calls.push(args);
+        return new Response(JSON.stringify(successResponse));
+    });
+
+    const request = new StandingsRequest(null);
+    request.setHeaders({ 'X-Api-Client': 'test' });
+    await request.getStandings(3, 2025);
+
+    assert.deepEqual(Object.fromEntries(new Headers(calls[0][1].headers)), {
+        'cache-control': 'no-cache',
+        'content-type': 'application/json',
+        'x-api-client': 'test',
+    });
+});
