@@ -1,6 +1,6 @@
-import { EventType, PenaltyType } from '../Enums';
-import { Player } from './Player';
-import { Team } from './Team';
+import { EventType, PenaltyType } from '../Enums/index.js';
+import { Player } from './Player.js';
+import { Team } from './Team.js';
 
 export type Result = {
     extra_time: boolean;

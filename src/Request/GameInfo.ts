@@ -1,5 +1,11 @@
-import { Client } from '../Client';
-import { GameEventList, GameInfo, GoalieStatList, PlayerStat, TeamStat } from '../Response';
+import { Client } from '../Client/index.js';
+import {
+    GameEventList,
+    GameInfo,
+    GoalieStatList,
+    PlayerStat,
+    TeamStat,
+} from '../Response/index.js';
 
 export class GameInfoRequest extends Client {
     async getGameInfoAndRoster(gameId: string | number): Promise<GameInfo> {

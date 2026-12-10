@@ -1,15 +1,16 @@
 {
-    "name": "elite-league-js",
+    "name": "@prolificjones82/elite-league-js",
     "version": "1.0.0-rc.1",
     "description": "JS SDK for the Elite League API",
     "scripts": {
         "start": "tsc -p tsconfig.json --watch",
         "build": "tsc -p tsconfig.json",
         "check": "tsc --noEmit -p tsconfig.json",
-        "test": "npm run build && node --import ./test/register-loader.js --test test/*.test.js",
-        "test:live": "npm run build && ELITE_LEAGUE_LIVE_TEST=1 node --import ./test/register-loader.js --test test/live-api.test.js",
+        "test": "npm run build && node --test test/*.test.js",
+        "test:live": "npm run build && ELITE_LEAGUE_LIVE_TEST=1 node --test test/live-api.test.js",
         "format": "prettier --write .",
-        "format:check": "prettier --check ."
+        "format:check": "prettier --check .",
+        "prepublishOnly": "npm run check && npm test"
     },
     "repository": {
         "type": "git",
@@ -26,6 +27,9 @@
             "types": "./dist/index.d.ts",
             "import": "./dist/index.js"
         }
+    },
+    "publishConfig": {
+        "access": "public"
     },
     "files": [
         "dist"

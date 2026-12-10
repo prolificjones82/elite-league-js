@@ -1,0 +1,31 @@
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import test from 'node:test';
+import { fileURLToPath } from 'node:url';
+
+const root = fileURLToPath(new URL('..', import.meta.url));
+
+test('built package imports in plain Node without a custom loader', () => {
+    const output = execFileSync(
+        process.execPath,
+        [
+            '--input-type=module',
+            '-e',
+            "const m = await import('@prolificjones82/elite-league-js'); console.log(Object.keys(m).sort().join(','));",
+        ],
+        { cwd: root, encoding: 'utf8' },
+    );
+
+    assert.equal(
+        output.trim(),
+        'EventType,GameStatus,League,PenaltyType,ScheduleRequest,StandingsRequest',
+    );
+});
+
+test('League enum is exported with the API league IDs', async () => {
+    const { League } = await import('@prolificjones82/elite-league-js');
+
+    assert.equal(League.EIHL, 3);
+    assert.equal(League.CHALLENGE_CUP, 4);
+    assert.equal(League.PLAYOFFS, 5);
+});

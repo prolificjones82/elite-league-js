@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { ScheduleRequest, StandingsRequest } from '../dist/index.js';
+import { GameStatus, ScheduleRequest, StandingsRequest } from '../dist/index.js';
 
 const successResponse = { ok: true, data: [] };
 const baseUrl = 'https://s3-eu-west-1.amazonaws.com/eihl.hokejovyzapis.cz';
@@ -83,4 +83,73 @@ test('request methods reject API errors returned in a successful HTTP response',
     await assert.rejects(new StandingsRequest(null).getStandings(3, 2025), {
         message: 'Season not found',
     });
+});
+
+test('constructor headers are sent with requests and override the defaults', async (t) => {
+    const calls = [];
+    t.mock.method(globalThis, 'fetch', async (...args) => {
+        calls.push(args);
+        return new Response(JSON.stringify(successResponse));
+    });
+
+    await new StandingsRequest({
+        'X-Api-Client': 'test',
+        'Cache-Control': 'max-age=60',
+    }).getStandings(3, 2025);
+
+    assert.deepEqual(Object.fromEntries(new Headers(calls[0][1].headers)), {
+        'cache-control': 'max-age=60',
+        'content-type': 'application/json',
+        'x-api-client': 'test',
+    });
+});
+
+function mockScheduleResponse(t, statuses) {
+    t.mock.method(
+        globalThis,
+        'fetch',
+        async () =>
+            new Response(
+                JSON.stringify({
+                    matches: statuses.map((status, id) => ({ id, status })),
+                }),
+            ),
+    );
+}
+
+test('getLeagueSchedule maps API status keys to GameStatus display strings', async (t) => {
+    mockScheduleResponse(t, ['AFTER_MATCH', 'BEFORE_MATCH', 'LIVE']);
+
+    const schedule = await new ScheduleRequest(null).getLeagueSchedule(3, 2025);
+
+    assert.deepEqual(
+        schedule.matches.map((match) => match.status),
+        [GameStatus.AFTER_MATCH, GameStatus.BEFORE_MATCH, GameStatus.LIVE],
+    );
+    assert.deepEqual(
+        schedule.matches.map((match) => match.status),
+        ['Result', 'Fixture', 'Live'],
+    );
+});
+
+test('getTeamSchedule maps API status keys to GameStatus display strings', async (t) => {
+    mockScheduleResponse(t, ['POSTPONED', 'CANCELLED']);
+
+    const schedule = await new ScheduleRequest(null).getTeamSchedule(3, 2025, 96);
+
+    assert.deepEqual(
+        schedule.matches.map((match) => match.status),
+        ['Postponed', 'Cancelled'],
+    );
+});
+
+test('schedule status values not in GameStatus are returned unchanged', async (t) => {
+    mockScheduleResponse(t, ['SOMETHING_NEW', 'AFTER_MATCH']);
+
+    const schedule = await new ScheduleRequest(null).getLeagueSchedule(3, 2025);
+
+    assert.deepEqual(
+        schedule.matches.map((match) => match.status),
+        ['SOMETHING_NEW', 'Result'],
+    );
 });

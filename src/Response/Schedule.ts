@@ -1,6 +1,6 @@
-import { GameStatus, League } from '../Enums';
-import { Result } from './Game';
-import { Team } from './Team';
+import { GameStatus, League } from '../Enums/index.js';
+import { Result } from './Game.js';
+import { Team } from './Team.js';
 
 export type Schedule = {
     matches: ScheduleGame[];

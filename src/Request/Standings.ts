@@ -1,6 +1,6 @@
-import { Client } from '../Client';
-import { League } from '../Enums';
-import { Standings } from '../Response';
+import { Client } from '../Client/index.js';
+import { League } from '../Enums/index.js';
+import { Standings } from '../Response/index.js';
 
 export class StandingsRequest extends Client {
     async getStandings(league: League, year: string | number): Promise<Standings> {

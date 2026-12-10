@@ -1,15 +1,18 @@
-import { BASE_URL, CONTENT_TYPE } from '../Constants';
-import { EliteLeagueRequest } from '../Request/EliteLeagueRequest';
-import { ConnectionInterface } from './Interface/ConnectionInterface';
+import { BASE_URL, CONTENT_TYPE } from '../Constants.js';
+import { EliteLeagueRequest } from '../Request/EliteLeagueRequest.js';
+import { ConnectionInterface } from './Interface/ConnectionInterface.js';
 
 export abstract class Client implements ConnectionInterface {
     private headers: HeadersInit;
 
     constructor(headers: HeadersInit | null) {
-        this.headers = {
-            'Cache-Control': 'no-cache',
-            'Content-Type': CONTENT_TYPE,
-        } as HeadersInit;
+        this.headers = this.mergeHeaders(
+            {
+                'Cache-Control': 'no-cache',
+                'Content-Type': CONTENT_TYPE,
+            },
+            headers ?? {},
+        );
     }
 
     /**

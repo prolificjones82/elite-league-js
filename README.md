@@ -11,13 +11,14 @@ data.
 ## Installation
 
 ```sh
-npm install elite-league-js
+npm install @prolificjones82/elite-league-js
 ```
 
 ## Usage
 
-The package currently exports `ScheduleRequest` and `StandingsRequest` from its
-root entry point. League values are API IDs:
+The package exports `ScheduleRequest` and `StandingsRequest`, the `League`,
+`GameStatus`, `EventType` and `PenaltyType` enums, and the TypeScript response
+types from its root entry point. League values are API IDs:
 
 | League        |  ID |
 | ------------- | --: |
@@ -26,7 +27,7 @@ root entry point. League values are API IDs:
 | Playoffs      |   5 |
 
 ```js
-import { ScheduleRequest, StandingsRequest } from 'elite-league-js';
+import { ScheduleRequest, StandingsRequest } from '@prolificjones82/elite-league-js';
 
 const league = 3; // EIHL
 const season = 2026;
@@ -51,6 +52,10 @@ console.log(standings);
   `matches` array.
 - `getStandings(league, season)` returns an array of standings groups. Each
   group contains a `clubs` array.
+
+Each match's `status` is returned as a display-friendly `GameStatus` value
+(for example `'Result'` rather than the API's `AFTER_MATCH`), so you can
+compare it with `GameStatus.AFTER_MATCH` or show it directly.
 
 The `league` argument is a league ID from the table above. The `season` and
 `teamId` arguments accept either a string or a number. The TypeScript response
