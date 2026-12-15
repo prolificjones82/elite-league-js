@@ -57,6 +57,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Breaking:** requires Node.js 22 or later (`engines` field). Node 18 was never tested and is
   end-of-life.
 
+### Removed
+
+- **Breaking:** `getFetchParams()` on the request classes. Nothing used it after
+  `GameInfoRequest` moved onto `makeRequest()`.
+
 ### Fixed
 
 - Requests for a season or team that doesn't exist reject with `Request failed: 404 Not Found`

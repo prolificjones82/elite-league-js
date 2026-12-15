@@ -53,17 +53,6 @@ export abstract class Client implements ConnectionInterface {
         return result;
     }
 
-    getFetchParams(body?: EliteLeagueRequest): RequestInit {
-        const params = {
-            method: 'get',
-            headers: this.getHeaders(),
-        } as RequestInit;
-
-        if (body) params.body = JSON.stringify(body);
-
-        return params;
-    }
-
     /**
      * Make API Request
      * @param method string
