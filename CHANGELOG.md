@@ -15,6 +15,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `ApiDate` and `ApiDateTime` types for the API's date strings.
 - Every request method takes an optional `{ signal }` last argument, to cancel a request or
   give it a timeout with `AbortSignal.timeout()`. `RequestOptions` types it.
+- `ifNoneMatch` and `onResponse` request options, and `NotModifiedError`. Read a response's ETag
+  with `onResponse` and send it back with `ifNoneMatch`. If the data hasn't changed, the request
+  rejects with a `NotModifiedError` instead of `Request failed: 304 Not Modified`.
 - `GameInfoRequest` is now exported, for a match's details, roster, events, player stats,
   goalie stats and team stats. Its methods previously failed on every call.
 

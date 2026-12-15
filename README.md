@@ -158,6 +158,42 @@ const standings = await standingsRequest.getStandings(league, season, {
 A cancelled request rejects with the signal's reason: a `TimeoutError` for
 `AbortSignal.timeout()`, or an `AbortError` for `AbortController.abort()`.
 
+### Downloading only what changed
+
+Every response has an ETag. Read it with the `onResponse` option, then send it
+back with `ifNoneMatch`. If the data hasn't changed, the request rejects with a
+`NotModifiedError` instead of downloading it again, and you can reuse the copy
+you saved:
+
+```js
+import { NotModifiedError, ScheduleRequest } from '@prolificjones82/elite-league-js';
+
+const scheduleRequest = new ScheduleRequest(null);
+let saved = null; // { etag, schedule }
+
+async function getSchedule() {
+    let etag = null;
+
+    try {
+        const schedule = await scheduleRequest.getLeagueSchedule(3, 2025, {
+            ifNoneMatch: saved?.etag,
+            onResponse: (response) => {
+                etag = response.headers.get('ETag');
+            },
+        });
+
+        saved = { etag, schedule };
+    } catch (error) {
+        if (!(error instanceof NotModifiedError)) throw error;
+    }
+
+    return saved.schedule;
+}
+```
+
+`onResponse` is called for every response, including errors. Don't read the
+response body in it.
+
 ### TypeScript
 
 The response types (`Schedule`, `ScheduleGame`, `Standings`, `StandingsTeam`

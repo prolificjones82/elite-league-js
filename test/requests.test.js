@@ -1,6 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { GameInfoRequest, GameStatus, ScheduleRequest, StandingsRequest } from '../dist/index.js';
+import {
+    GameInfoRequest,
+    GameStatus,
+    NotModifiedError,
+    ScheduleRequest,
+    StandingsRequest,
+} from '../dist/index.js';
 
 const successResponse = { ok: true, data: [] };
 const baseUrl = 'https://s3-eu-west-1.amazonaws.com/eihl.hokejovyzapis.cz';
@@ -153,6 +159,91 @@ test('an aborted request rejects with the abort reason', async (t) => {
         {
             name: 'AbortError',
         },
+    );
+});
+
+test('ifNoneMatch sends an If-None-Match header on that request only', async (t) => {
+    const calls = [];
+    t.mock.method(globalThis, 'fetch', async (...args) => {
+        calls.push(args);
+        return new Response(JSON.stringify(successResponse));
+    });
+
+    const request = new StandingsRequest(null);
+    await request.getStandings(3, 2025, { ifNoneMatch: '"abc123"' });
+    await request.getStandings(3, 2025);
+
+    assert.equal(new Headers(calls[0][1].headers).get('if-none-match'), '"abc123"');
+    assert.equal(new Headers(calls[1][1].headers).has('if-none-match'), false);
+});
+
+test('onResponse is called with the response so callers can read its ETag', async (t) => {
+    t.mock.method(
+        globalThis,
+        'fetch',
+        async () =>
+            new Response(JSON.stringify(successResponse), { headers: { ETag: '"abc123"' } }),
+    );
+
+    let etag;
+    const result = await new StandingsRequest(null).getStandings(3, 2025, {
+        onResponse: (response) => {
+            etag = response.headers.get('ETag');
+        },
+    });
+
+    assert.equal(etag, '"abc123"');
+    assert.deepEqual(result, successResponse);
+});
+
+test('onResponse is called for error responses too', async (t) => {
+    t.mock.method(
+        globalThis,
+        'fetch',
+        async () => new Response('<Error/>', { status: 404, statusText: 'Not Found' }),
+    );
+
+    let status;
+    await assert.rejects(
+        new StandingsRequest(null).getStandings(3, 1999, {
+            onResponse: (response) => {
+                status = response.status;
+            },
+        }),
+    );
+
+    assert.equal(status, 404);
+});
+
+test('a 304 rejects with NotModifiedError carrying the ETag', async (t) => {
+    t.mock.method(
+        globalThis,
+        'fetch',
+        async () =>
+            new Response(null, {
+                status: 304,
+                statusText: 'Not Modified',
+                headers: { ETag: '"abc123"' },
+            }),
+    );
+
+    await assert.rejects(
+        new ScheduleRequest(null).getLeagueSchedule(3, 2025, { ifNoneMatch: '"abc123"' }),
+        (error) => {
+            assert.ok(error instanceof NotModifiedError);
+            assert.equal(error.name, 'NotModifiedError');
+            assert.equal(error.etag, '"abc123"');
+            return true;
+        },
+    );
+});
+
+test('a 304 without an ETag header carries the ETag that was sent', async (t) => {
+    t.mock.method(globalThis, 'fetch', async () => new Response(null, { status: 304 }));
+
+    await assert.rejects(
+        new StandingsRequest(null).getStandings(3, 2025, { ifNoneMatch: '"sent"' }),
+        { name: 'NotModifiedError', etag: '"sent"' },
     );
 });
 

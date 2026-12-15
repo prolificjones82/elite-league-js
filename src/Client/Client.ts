@@ -1,5 +1,6 @@
 import { BASE_URL, CONTENT_TYPE } from '../Constants.js';
 import { ConnectionInterface } from './Interface/ConnectionInterface.js';
+import { NotModifiedError } from './NotModifiedError.js';
 import type { RequestOptions } from './RequestOptions.js';
 
 export abstract class Client implements ConnectionInterface {
@@ -67,7 +68,11 @@ export abstract class Client implements ConnectionInterface {
         headers?: HeadersInit,
         options?: RequestOptions,
     ): Promise<T> {
-        const requestHeaders = this.mergeHeaders(this.headers, headers ?? {});
+        const requestHeaders = this.mergeHeaders(
+            this.headers,
+            headers ?? {},
+            options?.ifNoneMatch ? { 'If-None-Match': options.ifNoneMatch } : {},
+        );
         const params: RequestInit = {
             method,
             headers: requestHeaders,
@@ -77,6 +82,12 @@ export abstract class Client implements ConnectionInterface {
 
         const requestPath = path.startsWith('/') ? path.slice(1) : path;
         const request = await fetch(`${BASE_URL}/${requestPath}`, params);
+        options?.onResponse?.(request);
+
+        if (request.status === 304) {
+            throw new NotModifiedError(request.headers.get('ETag') ?? options?.ifNoneMatch ?? null);
+        }
+
         const httpError = `Request failed: ${request.status} ${request.statusText}`.trim();
         let response;
 
