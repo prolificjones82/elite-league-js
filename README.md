@@ -1,7 +1,7 @@
 # Elite Ice Hockey League (EIHL) JS SDK
 
-An ES module SDK for retrieving schedules and standings from the Elite League
-API. Requests use the API's public JSON endpoints and return parsed response
+An ES module SDK for retrieving schedules, standings and match details from the
+Elite League API. Requests use the API's public JSON endpoints and return parsed response
 data. TypeScript types are included.
 
 The package is ESM-only. From CommonJS, load it with `await import()`.
@@ -18,9 +18,10 @@ npm install @prolificjones82/elite-league-js
 
 ## Usage
 
-The package exports `ScheduleRequest` and `StandingsRequest`, the `League`,
-`GameStatus`, `EventType` and `PenaltyType` enums, and the TypeScript response
-types from its root entry point. League values are API IDs:
+The package exports `ScheduleRequest`, `StandingsRequest`, `GameInfoRequest`
+and `StatsRequest`, the `League`, `GameStatus`, `EventType` and `PenaltyType`
+enums, the `toDate()` helper, and the TypeScript response types from its root
+entry point. League values are API IDs:
 
 | League        |  ID |
 | ------------- | --: |
@@ -63,7 +64,89 @@ The `league` argument is a league ID from the table above. The `season` and
 `teamId` arguments accept either a string or a number.
 
 A match's `start_date` is returned as the API sends it: a string such as
-`'2025-09-17 19:30:00'`, in local time with no time zone.
+`'2025-09-17 19:30:00'`, in UK local time with no time zone. Passing it to
+`new Date()` reads it in the time zone of the machine running the code, which
+is wrong outside the UK. Use `toDate()` instead. It returns the right moment
+wherever the code runs, and it also takes date-only values such as a player's
+`birthdate`:
+
+```ts
+import { toDate } from '@prolificjones82/elite-league-js';
+
+const kickOff = toDate(match.start_date);
+
+kickOff.toLocaleString('en-GB', { timeZone: 'Europe/London' }); // '17/09/2025, 19:30:00'
+```
+
+`toDate()` throws a `RangeError` for a value in any other format.
+
+One field is in a different time zone: a shot's `real_date` is Central European
+time, an hour ahead of UK time. Pass the zone to `toDate()`:
+
+```ts
+const shotTime = toDate(shot.real_date, { timeZone: 'Europe/Prague' });
+```
+
+### Match details
+
+`GameInfoRequest` fetches the details of one match. Its methods take a match
+`id` from the schedule and, where needed, a team ID:
+
+- `getGameInfoAndRoster(gameId)` returns `{ gameInfo, roster }`: the venue,
+  officials, attendance and score, plus each team's roster keyed by roster code
+  (`'101'` is the starting goalkeeper).
+- `getGameEvents(gameId)` returns the events of periods `'1'`, `'2'` and `'3'`,
+  `overtime` and `shootout`.
+- `getPlayerStats(gameId, teamId)` returns an array of a team's players with
+  their statistics for the match.
+- `getGoalieStats(gameId)` returns an array of both teams' goalkeepers.
+- `getTeamStats(gameId, teamId)` returns a team's statistics for the match.
+- `getShots(gameId)` returns `{ match }`: every shot with its location, result
+  and expected goals (`xG`), plus faceoff and expected-goals summaries. A
+  shot's `match_shot_resutl_id` (the API's spelling) is `1` saved, `2` missed,
+  `3` blocked or `4` goal.
+
+Each event's `type` is the string the API sends, such as `'goal'` or
+`'penalty'`. Checking it tells TypeScript which `data` the event has, and
+`EventType[event.type]` gives its display text:
+
+```ts
+import { EventType, GameInfoRequest, PenaltyType } from '@prolificjones82/elite-league-js';
+
+const gameInfoRequest = new GameInfoRequest(null);
+const events = await gameInfoRequest.getGameEvents(4054);
+
+for (const event of events['1']) {
+    if (event.type === 'goal') {
+        console.log(EventType[event.type], event.data.scorer.surname, event.data.currentScore);
+    }
+
+    if (event.type === 'penalty') {
+        // The API can send penalty codes that PenaltyType doesn't list
+        const code = event.data.codename;
+        const name = code in PenaltyType ? PenaltyType[code as keyof typeof PenaltyType] : code;
+        console.log(EventType[event.type], name, event.data.duration / 60, 'min');
+    }
+}
+```
+
+Goalkeepers and skaters have different statistics, so check a player's
+`position` before reading `statistics`. A player with no statistics, such as an
+inactive player in the season stats, has `statistics: null`:
+
+```ts
+const players = await gameInfoRequest.getPlayerStats(4054, 96);
+
+for (const player of players) {
+    if (!player.statistics) continue;
+
+    if (player.position === 'GK') {
+        console.log(player.surname, player.statistics.saves, 'saves');
+    } else {
+        console.log(player.surname, player.statistics.points.home + player.statistics.points.away);
+    }
+}
+```
 
 ### Request headers
 
@@ -74,6 +157,75 @@ Pass an object of headers to the constructor to add to or override them, or
 ```js
 const scheduleRequest = new ScheduleRequest({ 'Cache-Control': 'max-age=60' });
 ```
+
+### Season stats
+
+`StatsRequest` fetches statistics for a whole season:
+
+- `getTeamPlayerStats(league, season, teamId)` returns an array of a team's
+  players with their statistics for the season, in the same shape as
+  `getPlayerStats()`.
+- `getTopScorers(league, season)` returns an array of the league's scorers,
+  sorted by points.
+- `getTopGoalies(league, season)` returns an array of the league's goalkeepers.
+
+```js
+import { StatsRequest } from '@prolificjones82/elite-league-js';
+
+const statsRequest = new StatsRequest(null);
+const [leader] = await statsRequest.getTopScorers(3, 2025);
+console.log(leader.surname, leader.goals, leader.assists, leader.points);
+```
+
+### Timeouts and cancelling
+
+Every request method takes an optional last argument, `{ signal }`. Pass an
+`AbortSignal` to cancel the request, for example with a timeout:
+
+```js
+const standings = await standingsRequest.getStandings(league, season, {
+    signal: AbortSignal.timeout(5000),
+});
+```
+
+A cancelled request rejects with the signal's reason: a `TimeoutError` for
+`AbortSignal.timeout()`, or an `AbortError` for `AbortController.abort()`.
+
+### Downloading only what changed
+
+Every response has an ETag. Read it with the `onResponse` option, then send it
+back with `ifNoneMatch`. If the data hasn't changed, the request rejects with a
+`NotModifiedError` instead of downloading it again, and you can reuse the copy
+you saved:
+
+```js
+import { NotModifiedError, ScheduleRequest } from '@prolificjones82/elite-league-js';
+
+const scheduleRequest = new ScheduleRequest(null);
+let saved = null; // { etag, schedule }
+
+async function getSchedule() {
+    let etag = null;
+
+    try {
+        const schedule = await scheduleRequest.getLeagueSchedule(3, 2025, {
+            ifNoneMatch: saved?.etag,
+            onResponse: (response) => {
+                etag = response.headers.get('ETag');
+            },
+        });
+
+        saved = { etag, schedule };
+    } catch (error) {
+        if (!(error instanceof NotModifiedError)) throw error;
+    }
+
+    return saved.schedule;
+}
+```
+
+`onResponse` is called for every response, including errors. Don't read the
+response body in it.
 
 ### TypeScript
 
@@ -124,7 +276,7 @@ npm run release                # release for real
 The release script must be run from an up-to-date, clean `main` branch while logged in to npm
 (`npm login`). It runs the type check, format check, tests and package lint, then asks which
 version to release, offering the next prerelease or stable version (and the current version if
-it isn't on npm yet). It then commits and tags the bump (`vX.Y.Z`), publishes to npm (prereleases
+it isn't on npm yet). It then commits and tags the bump (`X.Y.Z`, with no `v`), publishes to npm (prereleases
 under their id, e.g. `rc`, stable versions under `latest`) and pushes the commit and tag.
 
 See [CHANGELOG.md](CHANGELOG.md) for release notes.

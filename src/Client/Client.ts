@@ -1,6 +1,7 @@
-import { BASE_URL, CONTENT_TYPE } from '../Constants.js';
-import { EliteLeagueRequest } from '../Request/EliteLeagueRequest.js';
-import { ConnectionInterface } from './Interface/ConnectionInterface.js';
+import { BASE_URL, CONTENT_TYPE } from '../Constants';
+import { ConnectionInterface } from './Interface/ConnectionInterface';
+import { NotModifiedError } from './NotModifiedError';
+import type { RequestOptions } from './RequestOptions';
 
 export abstract class Client implements ConnectionInterface {
     private headers: HeadersInit;
@@ -53,41 +54,41 @@ export abstract class Client implements ConnectionInterface {
         return result;
     }
 
-    getFetchParams(body?: EliteLeagueRequest): RequestInit {
-        const params = {
-            method: 'get',
-            headers: this.getHeaders(),
-        } as RequestInit;
-
-        if (body) params.body = JSON.stringify(body);
-
-        return params;
-    }
-
     /**
      * Make API Request
      * @param method string
      * @param path string
-     * @param data EliteLeagueRequest | null
      * @param headers HeadersInit
+     * @param options RequestOptions, e.g. an AbortSignal
      * @returns T
      */
     async makeRequest<T>(
         method: string,
         path: string,
-        req?: EliteLeagueRequest | null,
         headers?: HeadersInit,
+        options?: RequestOptions,
     ): Promise<T> {
-        const requestHeaders = this.mergeHeaders(this.headers, headers ?? {});
+        const requestHeaders = this.mergeHeaders(
+            this.headers,
+            headers ?? {},
+            options?.ifNoneMatch ? { 'If-None-Match': options.ifNoneMatch } : {},
+        );
         const params: RequestInit = {
             method,
             headers: requestHeaders,
         };
 
-        if (req) params.body = JSON.stringify(req);
+        if (options?.signal) params.signal = options.signal;
 
         const requestPath = path.startsWith('/') ? path.slice(1) : path;
         const request = await fetch(`${BASE_URL}/${requestPath}`, params);
+        options?.onResponse?.(request);
+
+        if (request.status === 304) {
+            throw new NotModifiedError(request.headers.get('ETag') ?? options?.ifNoneMatch ?? null);
+        }
+
+        const httpError = `Request failed: ${request.status} ${request.statusText}`.trim();
         let response;
 
         try {
@@ -95,15 +96,17 @@ export abstract class Client implements ConnectionInterface {
         } catch (cause) {
             // e.g. S3 answers a missing file with a 404 and an XML body
             if (!request.ok) {
-                throw new Error(`Request failed: ${request.status} ${request.statusText}`.trim(), {
-                    cause,
-                });
+                throw new Error(httpError, { cause });
             }
 
             throw new Error('The API returned a response that is not valid JSON.', { cause });
         }
 
-        if (!request.ok || response?.ok === false) {
+        if (!request.ok) {
+            throw new Error(response?.message || httpError);
+        }
+
+        if (response?.ok === false) {
             throw new Error(response.message || 'Unknown API Error');
         }
 

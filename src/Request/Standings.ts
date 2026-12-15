@@ -1,11 +1,15 @@
-import { Client } from '../Client/index.js';
-import { League } from '../Enums/index.js';
-import { Standings } from '../Response/index.js';
+import { Client, type RequestOptions } from '../Client';
+import { League } from '../Enums';
+import { Standings } from '../Response';
 
 export class StandingsRequest extends Client {
-    async getStandings(league: League, year: string | number): Promise<Standings> {
+    async getStandings(
+        league: League,
+        year: string | number,
+        options?: RequestOptions,
+    ): Promise<Standings> {
         const path = `/table/${String(year)}/${String(league)}.json`;
 
-        return this.makeRequest<Standings>('get', path);
+        return this.makeRequest<Standings>('get', path, undefined, options);
     }
 }

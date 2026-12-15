@@ -1,4 +1,8 @@
-export * from './Request/Schedule.js';
-export * from './Request/Standings.js';
-export * from './Enums/index.js';
-export type * from './Response/index.js';
+export * from './Request/Schedule';
+export * from './Request/Standings';
+export * from './Request/GameInfo';
+export * from './Request/Stats';
+export * from './Enums';
+export { NotModifiedError, type RequestOptions } from './Client';
+export * from './Utils/toDate';
+export type * from './Response';

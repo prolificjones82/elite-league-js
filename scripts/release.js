@@ -9,7 +9,7 @@
  *   1. Require the `main` branch, a clean working tree, and no difference from origin/main.
  *   2. Run the type check, format check, tests (which build) and package lint.
  *   3. Ask which version to release (the current one is only offered if it isn't on npm yet).
- *   4. Commit the bump and tag it vX.Y.Z (`npm version`), or tag the current version.
+ *   4. Commit the bump and tag it X.Y.Z, with no `v` (`npm version`), or tag the current version.
  *   5. `npm publish`, under the prerelease id as dist-tag (e.g. `alpha`) or `latest`.
  *   6. Push the commit and tag to origin.
  */
@@ -164,7 +164,7 @@ async function main() {
     }
 
     const { version, distTag } = release;
-    const tag = `v${version}`;
+    const tag = version;
 
     if (dryRun) {
         console.log(
@@ -179,7 +179,8 @@ async function main() {
             run('git', ['tag', '-a', tag, '-m', `Release ${tag}`]);
         }
     } else {
-        run('npm', ['version', version, '-m', 'Release v%s']);
+        // An empty prefix stops npm adding its default `v` to the tag
+        run('npm', ['version', version, '--tag-version-prefix=', '-m', 'Release %s']);
     }
 
     try {

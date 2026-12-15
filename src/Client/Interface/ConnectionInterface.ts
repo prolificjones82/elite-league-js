@@ -1,4 +1,4 @@
-import { EliteLeagueRequest } from '../../Request/EliteLeagueRequest.js';
+import type { RequestOptions } from '../RequestOptions';
 
 export interface ConnectionInterface {
     /**
@@ -7,7 +7,7 @@ export interface ConnectionInterface {
     makeRequest<T>(
         method: string,
         path: string,
-        req?: EliteLeagueRequest | null,
         headers?: HeadersInit,
+        options?: RequestOptions,
     ): Promise<T>;
 }
