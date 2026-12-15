@@ -1,5 +1,6 @@
 import { BASE_URL, CONTENT_TYPE } from '../Constants.js';
 import { ConnectionInterface } from './Interface/ConnectionInterface.js';
+import type { RequestOptions } from './RequestOptions.js';
 
 export abstract class Client implements ConnectionInterface {
     private headers: HeadersInit;
@@ -57,14 +58,22 @@ export abstract class Client implements ConnectionInterface {
      * @param method string
      * @param path string
      * @param headers HeadersInit
+     * @param options RequestOptions, e.g. an AbortSignal
      * @returns T
      */
-    async makeRequest<T>(method: string, path: string, headers?: HeadersInit): Promise<T> {
+    async makeRequest<T>(
+        method: string,
+        path: string,
+        headers?: HeadersInit,
+        options?: RequestOptions,
+    ): Promise<T> {
         const requestHeaders = this.mergeHeaders(this.headers, headers ?? {});
         const params: RequestInit = {
             method,
             headers: requestHeaders,
         };
+
+        if (options?.signal) params.signal = options.signal;
 
         const requestPath = path.startsWith('/') ? path.slice(1) : path;
         const request = await fetch(`${BASE_URL}/${requestPath}`, params);

@@ -106,7 +106,7 @@ wanted. A new enum becomes a public runtime export.
       format strings) from `src/Constants.ts`.
 - [x] Include the HTTP status when a non-2xx response has a JSON body without `message`. It
       currently throws a bare `Unknown API Error`.
-- [ ] Consider accepting an `AbortSignal` or timeout per request.
+- [x] Consider accepting an `AbortSignal` or timeout per request.
 - [ ] Decide how to handle ETags. Every S3 response has one, and `If-None-Match` returns a 304
       with an empty body. A caller can already send that header, but `makeRequest` then throws
       `Request failed: 304 Not Modified`. The docs ask clients to download feeds only as often as

@@ -144,6 +144,20 @@ Pass an object of headers to the constructor to add to or override them, or
 const scheduleRequest = new ScheduleRequest({ 'Cache-Control': 'max-age=60' });
 ```
 
+### Timeouts and cancelling
+
+Every request method takes an optional last argument, `{ signal }`. Pass an
+`AbortSignal` to cancel the request, for example with a timeout:
+
+```js
+const standings = await standingsRequest.getStandings(league, season, {
+    signal: AbortSignal.timeout(5000),
+});
+```
+
+A cancelled request rejects with the signal's reason: a `TimeoutError` for
+`AbortSignal.timeout()`, or an `AbortError` for `AbortController.abort()`.
+
 ### TypeScript
 
 The response types (`Schedule`, `ScheduleGame`, `Standings`, `StandingsTeam`

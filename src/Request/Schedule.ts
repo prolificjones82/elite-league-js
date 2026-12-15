@@ -1,4 +1,4 @@
-import { Client } from '../Client/index.js';
+import { Client, type RequestOptions } from '../Client/index.js';
 import { GameStatus, League } from '../Enums/index.js';
 import { Schedule } from '../Response/index.js';
 
@@ -21,19 +21,24 @@ function mapGameStatuses(schedule: Schedule): Schedule {
 }
 
 export class ScheduleRequest extends Client {
-    async getLeagueSchedule(league: League, year: number | string): Promise<Schedule> {
+    async getLeagueSchedule(
+        league: League,
+        year: number | string,
+        options?: RequestOptions,
+    ): Promise<Schedule> {
         const path = `/league-matches/${String(year)}/${String(league)}.json`;
 
-        return mapGameStatuses(await this.makeRequest<Schedule>('get', path));
+        return mapGameStatuses(await this.makeRequest<Schedule>('get', path, undefined, options));
     }
 
     async getTeamSchedule(
         league: League,
         year: number | string,
         team: string | number,
+        options?: RequestOptions,
     ): Promise<Schedule> {
         const path = `/league-team-matches/${String(year)}/${String(league)}/${String(team)}.json`;
 
-        return mapGameStatuses(await this.makeRequest<Schedule>('get', path));
+        return mapGameStatuses(await this.makeRequest<Schedule>('get', path, undefined, options));
     }
 }

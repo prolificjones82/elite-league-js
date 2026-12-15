@@ -97,6 +97,65 @@ test('getTeamStats requests the selected game and team', async (t) => {
     );
 });
 
+test('every request method passes an AbortSignal to fetch', async (t) => {
+    const calls = [];
+    t.mock.method(globalThis, 'fetch', async (...args) => {
+        calls.push(args);
+        return new Response(JSON.stringify({ matches: [] }));
+    });
+
+    const schedule = new ScheduleRequest(null);
+    const standings = new StandingsRequest(null);
+    const gameInfo = new GameInfoRequest(null);
+    const signal = new AbortController().signal;
+    const options = { signal };
+
+    await schedule.getLeagueSchedule(3, 2025, options);
+    await schedule.getTeamSchedule(3, 2025, 96, options);
+    await standings.getStandings(3, 2025, options);
+    await gameInfo.getGameInfoAndRoster(4054, options);
+    await gameInfo.getGameEvents(4054, options);
+    await gameInfo.getPlayerStats(4054, 96, options);
+    await gameInfo.getGoalieStats(4054, options);
+    await gameInfo.getTeamStats(4054, 96, options);
+
+    assert.equal(calls.length, 8);
+    for (const [, init] of calls) {
+        assert.equal(init.signal, signal);
+    }
+});
+
+test('requests without options send no AbortSignal', async (t) => {
+    const calls = [];
+    t.mock.method(globalThis, 'fetch', async (...args) => {
+        calls.push(args);
+        return new Response(JSON.stringify(successResponse));
+    });
+
+    await new StandingsRequest(null).getStandings(3, 2025);
+
+    assert.equal('signal' in calls[0][1], false);
+});
+
+test('an aborted request rejects with the abort reason', async (t) => {
+    t.mock.method(globalThis, 'fetch', async (url, init) => {
+        init.signal.throwIfAborted();
+        return new Response(JSON.stringify(successResponse));
+    });
+
+    const controller = new AbortController();
+    controller.abort();
+
+    await assert.rejects(
+        new StandingsRequest(null).getStandings(3, 2025, {
+            signal: controller.signal,
+        }),
+        {
+            name: 'AbortError',
+        },
+    );
+});
+
 test('request methods reject API errors with the response message', async (t) => {
     t.mock.method(globalThis, 'fetch', async () => ({
         ok: false,
