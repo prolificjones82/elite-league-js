@@ -1,5 +1,4 @@
 import { BASE_URL, CONTENT_TYPE } from '../Constants.js';
-import { EliteLeagueRequest } from '../Request/EliteLeagueRequest.js';
 import { ConnectionInterface } from './Interface/ConnectionInterface.js';
 
 export abstract class Client implements ConnectionInterface {
@@ -57,23 +56,15 @@ export abstract class Client implements ConnectionInterface {
      * Make API Request
      * @param method string
      * @param path string
-     * @param data EliteLeagueRequest | null
      * @param headers HeadersInit
      * @returns T
      */
-    async makeRequest<T>(
-        method: string,
-        path: string,
-        req?: EliteLeagueRequest | null,
-        headers?: HeadersInit,
-    ): Promise<T> {
+    async makeRequest<T>(method: string, path: string, headers?: HeadersInit): Promise<T> {
         const requestHeaders = this.mergeHeaders(this.headers, headers ?? {});
         const params: RequestInit = {
             method,
             headers: requestHeaders,
         };
-
-        if (req) params.body = JSON.stringify(req);
 
         const requestPath = path.startsWith('/') ? path.slice(1) : path;
         const request = await fetch(`${BASE_URL}/${requestPath}`, params);

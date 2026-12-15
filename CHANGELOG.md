@@ -61,6 +61,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Breaking:** `getFetchParams()` on the request classes. Nothing used it after
   `GameInfoRequest` moved onto `makeRequest()`.
+- **Breaking:** the request-body parameter of `makeRequest()`, and the empty
+  `EliteLeagueRequest` interface it took. Every endpoint is a GET, so no body was ever sent.
+  `makeRequest()` is now `makeRequest(method, path, headers?)`, so `headers` moves from the
+  fourth argument to the third.
 
 ### Fixed
 
