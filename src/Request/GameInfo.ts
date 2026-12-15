@@ -1,17 +1,17 @@
 import { Client } from '../Client/index.js';
 import {
     GameEventList,
-    GameInfo,
+    GameInfoResponse,
     GoalieStatList,
     PlayerStat,
     TeamStat,
 } from '../Response/index.js';
 
 export class GameInfoRequest extends Client {
-    async getGameInfoAndRoster(gameId: string | number): Promise<GameInfo> {
+    async getGameInfoAndRoster(gameId: string | number): Promise<GameInfoResponse> {
         const path = `/matches/${String(gameId)}/game-info.json`;
 
-        return this.makeRequest<GameInfo>('get', path);
+        return this.makeRequest<GameInfoResponse>('get', path);
     }
 
     async getGameEvents(gameId: string | number): Promise<GameEventList> {

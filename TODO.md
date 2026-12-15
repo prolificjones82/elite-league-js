@@ -37,7 +37,7 @@ live API.
       docs, returns 200 on S3), not `/matches/team-stats/{game}/{team}.json`. `TeamStat` already
       matches the payload.
 - [ ] Rework the response types to match the live payloads:
-    - [ ] `game-info.json` is `{ gameInfo, roster }`, not a flat `GameInfo`. `roster.home` and
+    - [x] `game-info.json` is `{ gameInfo, roster }`, not a flat `GameInfo`. `roster.home` and
           `roster.visitor` are objects keyed by roster code (`"101"`, `"102"`, `"211"`, ...). Each
           entry has `playerId`, `matchPlayerId`, `name`, `surname`, `jersey`, `position`,
           `roster` and `startingSix`.

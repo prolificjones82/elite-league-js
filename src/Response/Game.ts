@@ -52,9 +52,28 @@ export type GameInfo = {
         contumacy: boolean;
         score: GamePeriods;
     };
+};
+
+export type RosterPlayer = {
+    playerId: number;
+    matchPlayerId: number;
+    name: string;
+    surname: string;
+    jersey: number;
+    position: string;
+    startingSix: boolean;
+    /** Roster code, e.g. "101" for the starting goalkeeper. */
+    roster: string;
+};
+
+/** A team's match roster, keyed by roster code ("101", "211", ...). */
+export type GameRoster = Record<string, RosterPlayer>;
+
+export type GameInfoResponse = {
+    gameInfo: GameInfo;
     roster: {
-        home: GamePlayer;
-        visitor: GamePlayer;
+        home: GameRoster;
+        visitor: GameRoster;
     };
 };
 
