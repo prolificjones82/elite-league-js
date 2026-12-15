@@ -1,7 +1,28 @@
 # TODO
 
-Findings from a review of the codebase on 2026-12-10. Payload notes were checked against the live
-API (season 2025, EIHL, match 4054).
+Findings from a review of the codebase on 2026-12-10, updated on 2026-12-15 after reading the
+[API documentation](https://api.hokejovyzapis.cz/docs/ntlzuklnba/en). Payload notes were checked
+against the live API (season 2025, EIHL, match 4054, team 96).
+
+## The docs and the S3 data disagree
+
+The docs describe `https://api.hokejovyzapis.cz/v1/ntlzuklnba/`. We call the S3 mirror at
+`BASE_URL`, and it doesn't match the docs everywhere. When they disagree, the live S3 payload wins.
+
+- Schedule: the docs show a top-level array, but S3 wraps it in `{ matches: [...] }`. The
+  `Schedule` type matches S3.
+- Standings: the docs give `/tables/{standings}.json` (404 on S3). We use
+  `/table/{season}/{league}.json`, which works. S3 returns groups (`{ groupId, groupName, complete,
+clubs }`), not the docs' flat team list.
+- Errors: the docs say a missing resource is a 502 and a bad key is a 403. S3 returns 404 with an
+  XML body, which `makeRequest` already handles.
+- Match team stats: the docs show `faceOffsWon` and `hits` as strings and include `xG`. On S3 they
+  are numbers, there's no `xG`, and there's an extra `faceOffsTotal`. `TeamStat` matches S3.
+- Match player stats: the docs include `xG` and `top5`. S3 has neither.
+- Period events: the docs list `goal`, `penalty` and `goalkeeperChange`. S3 also sends `timeout`.
+- Several documented feeds return 404 on S3: `league-playoffs`, `league-all-team-stats`,
+  `league-team-top-scorers`, `league-team-top-goalies`, `matches/{game}/top-scorers` and
+  `matches/{game}/faceoffs`.
 
 ## Game info (`GameInfoRequest`)
 
@@ -12,26 +33,49 @@ live API.
       `BASE_URL` is never added.
 - [ ] Remove the `response.ok` body check. None of these payloads has an `ok` field, so every call
       would throw `Unknown API Error`.
-- [ ] Fix `getTeamStats`. `/matches/team-stats/{game}/{team}.json` returns 404; find the right
-      path or drop the method.
+- [ ] Fix `getTeamStats`. The path is `/match-detail/team-stats/{game}/{team}.json` (from the
+      docs, returns 200 on S3), not `/matches/team-stats/{game}/{team}.json`. `TeamStat` already
+      matches the payload.
 - [ ] Rework the response types to match the live payloads:
     - [ ] `game-info.json` is `{ gameInfo, roster }`, not a flat `GameInfo`. `roster.home` and
-          `roster.visitor` are objects, not single `GamePlayer`s; check their structure.
-    - [ ] `period-events.json` keys its periods as `"1"`, `"2"` and `"3"`, not `period_one` and so
-          on.
+          `roster.visitor` are objects keyed by roster code (`"101"`, `"102"`, `"211"`, ...). Each
+          entry has `playerId`, `matchPlayerId`, `name`, `surname`, `jersey`, `position`,
+          `roster` and `startingSix`.
+    - [ ] `period-events.json` has the keys `"1"`, `"2"`, `"3"`, `overtime`, `shootout` and
+          `last_event_time`. Only the regulation periods are wrong in the current type (it uses
+          `period_one` and so on).
     - [ ] `team-stats/{team}.json` is an array of players, not one `PlayerStat`.
-    - [ ] `top-goalies.json` is an array, not `{ data: [...] }` (`GoalieStatList`).
-    - [ ] `birthdate`, `realTime` and similar fields are strings, not `Date`.
-    - [ ] Check the goalkeeper change event fields (`player`, `outgoingGoalkeeper` can be `null`).
-- [ ] Fix `EventType`. The API sends `goal`, `penalty`, `goalkeeperChange` and `timeout`; the
+    - [ ] `top-goalies.json` is an array, not `{ data: [...] }` (`GoalieStatList`). `GoalieStat`
+          is missing `jersey`.
+    - [ ] `birthdate`, `realTime` and similar fields are strings, not `Date`. The docs say all
+          times are UTC, but `start_date` is commented as local time in `ScheduleGame`; check
+          which is right.
+    - [ ] Check the goalkeeper change and penalty event fields. The docs cut both examples off,
+          so only the live payload can tell (`player` and `outgoingGoalkeeper` can be `null`).
+- [ ] Fix `EventType`. The API sends `goal`, `penalty`, `goalkeeperChange` and `timeout`. The
       enum has no `timeout`, and the duplicate `GOAL_EVENT`-style members share values with the
       lowercase ones. Decide whether this becomes a display mapping like `GameStatus`. Changing it
       is a breaking change to a public enum.
 - [ ] Fix `PenaltyType`. The API sends codes such as `BOARD` and `DELAY-THR`, not `BOARD_TYPE`,
-      so no key matches. Collect the real codes before remapping. Also a breaking change.
+      so no key matches. The docs don't list penalty codes, so collect them from live payloads
+      before remapping. Also a breaking change.
 - [ ] Add mocked tests (URL, method, headers) and live tests for each method.
 - [ ] Export `GameInfoRequest` from `src/index.ts`, update the export list in
       `test/package-import.test.js`, and document it in the README.
+
+## Documented values to type
+
+The docs list these values. Add them as string literal types, or enums if a display mapping is
+wanted. A new enum becomes a public runtime export.
+
+- [ ] Game time (`actual_time_alias` / `actualTimeAlias`): `0`, `1`, `10`, `2`, `20`, `3`, `30`,
+      `P` (overtime), `N` (shootout), `K` (end), `KP` (end after overtime), `KN` (end after
+      shootout), `NE` (unfinished).
+- [ ] Goal strength (`balance`): `EQ`, `PP1`, `PP2`, `SH1`, `SH2`, `PS` (penalty shot), `GWS`
+      (game-winning shot).
+- [ ] Player position: `GK`, `DE`, `FO`. The docs' own example uses `FW`, so check the live values.
+- [ ] Roster code: three digits, position (1 goalkeeper, 2 defence, 3 forward), line, then side (1
+      left, 2 centre, 3 right). `101` is the starting goalkeeper, `102` the backup.
 
 ## Client and internals
 
@@ -43,13 +87,24 @@ live API.
 - [ ] Include the HTTP status when a non-2xx response has a JSON body without `message`. It
       currently throws a bare `Unknown API Error`.
 - [ ] Consider accepting an `AbortSignal` or timeout per request.
-- [ ] Check that `GameStatus.INTERUPTED` matches the key the API sends (the spelling is
-      `INTERUPTED`, and the key must match exactly).
+- [ ] Decide how to handle ETags. Every S3 response has one, and `If-None-Match` returns a 304
+      with an empty body. A caller can already send that header, but `makeRequest` then throws
+      `Request failed: 304 Not Modified`. The docs ask clients to download feeds only as often as
+      they need. Also, the default `Cache-Control: no-cache` header stops any caching on the way.
+- [x] Check that `GameStatus.INTERUPTED` matches the key the API sends. The docs confirm the
+      spelling `INTERUPTED`.
 
 ## Coverage of the API
 
-- [ ] Survey the API for other areas worth wrapping (season player stats, team rosters, league
-      leaders) and add request classes following `Schedule.ts`.
+These documented feeds work on S3 and have no request method yet. Follow the pattern in
+`Schedule.ts`.
+
+- [ ] `league-team-stats/{season}/{league}/{team}.json`: season player stats for a team.
+- [ ] `league-top-scorers/{season}/{league}.json`: league scoring leaders.
+- [ ] `league-top-goalies/{season}/{league}.json`: league goalie leaders.
+- [ ] `visualization/shots/{game}.json`: shot locations for a match. Note the field names
+      `match_shot_resutl_id` (sic) and `visitor_*`, and that `match.id` is a string. The docs
+      don't list the shot result values.
 
 ## Release
 
