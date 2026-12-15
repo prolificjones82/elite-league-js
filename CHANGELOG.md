@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.0-rc.3] - 2026-12-15
+
 ### Added
 
 - `toDate()` turns an API date (`"1999-02-15"`) or UK local date and time
@@ -62,13 +64,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   IIHF/IOC penalty names. `PenaltyEvent`'s `codename` lists the known codes but accepts any
   string, so check `codename in PenaltyType` before looking up a name.
 
-- **Breaking (types):** `ScheduleGame` now matches the data the API sends. `start_date` is a
-  `string` (e.g. `"2025-09-17 19:30:00"`, local time with no time zone) instead of `Date`,
-  `season` is a `string` instead of `number`, and `group` and `overtimeCount` are
-  `string | null` and `number | null` instead of optional.
-- **Breaking:** requires Node.js 22 or later (`engines` field). Node 18 was never tested and is
-  end-of-life.
-
 ### Removed
 
 - **Breaking:** `getFetchParams()` on the request classes. Nothing used it after
@@ -82,6 +77,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - An HTTP error whose JSON body has no `message` rejects with `Request failed: <status>
 <statusText>` instead of a bare `Unknown API Error`.
+
+## [1.0.0-rc.2] - 2026-12-10
+
+### Changed
+
+- **Breaking (types):** `ScheduleGame` now matches the data the API sends. `start_date` is a
+  `string` (e.g. `"2025-09-17 19:30:00"`, local time with no time zone) instead of `Date`,
+  `season` is a `string` instead of `number`, and `group` and `overtimeCount` are
+  `string | null` and `number | null` instead of optional.
+- **Breaking:** requires Node.js 22 or later (`engines` field). Node 18 was never tested and is
+  end-of-life.
+
+### Fixed
+
 - Requests for a season or team that doesn't exist reject with `Request failed: 404 Not Found`
   instead of a `SyntaxError` from parsing the API's XML error page. A successful response that
   isn't JSON rejects with a clear error too. The original error is kept as `cause`.
@@ -113,5 +122,7 @@ First release, published to npm as `@prolificjones82/elite-league-js` under the 
 - The built package now loads in plain Node.js. Relative imports in the output have explicit
   `.js` extensions (`NodeNext` module resolution).
 
-[Unreleased]: https://github.com/prolificjones82/elite-league-js/compare/v1.0.0-rc.1...HEAD
+[Unreleased]: https://github.com/prolificjones82/elite-league-js/compare/v1.0.0-rc.3...HEAD
+[1.0.0-rc.3]: https://github.com/prolificjones82/elite-league-js/compare/v1.0.0-rc.2...v1.0.0-rc.3
+[1.0.0-rc.2]: https://github.com/prolificjones82/elite-league-js/compare/v1.0.0-rc.1...v1.0.0-rc.2
 [1.0.0-rc.1]: https://github.com/prolificjones82/elite-league-js/releases/tag/v1.0.0-rc.1
