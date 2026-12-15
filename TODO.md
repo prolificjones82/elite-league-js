@@ -136,4 +136,4 @@ These documented feeds work on S3 and have no request method yet. Follow the pat
 
 - [ ] Release `1.0.0` stable once the breaking changes above are settled, so they don't land in a
       `2.0.0` straight after.
-- [ ] Fill in the empty `keywords` in `package.json`.
+- [x] Fill in the empty `keywords` in `package.json`.

@@ -18,7 +18,15 @@
         "type": "git",
         "url": "git+https://github.com/prolificjones82/elite-league-js.git"
     },
-    "keywords": [],
+    "keywords": [
+        "eihl",
+        "elite league",
+        "ice hockey",
+        "hockey",
+        "sdk",
+        "api",
+        "typescript"
+    ],
     "license": "GPL-3.0-or-later",
     "author": "Lee Jones <mail@leejones.me.uk>",
     "type": "module",
