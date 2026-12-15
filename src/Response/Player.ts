@@ -83,12 +83,14 @@ export type GoalkeeperStatistics = {
 
 export type SkaterStat = PlayerDetails & {
     position: SkaterPosition;
-    statistics: SkaterStatistics;
+    /** `null` for a player with no statistics, e.g. an inactive player. */
+    statistics: SkaterStatistics | null;
 };
 
 export type GoalkeeperStat = PlayerDetails & {
     position: 'GK';
-    statistics: GoalkeeperStatistics;
+    /** `null` for a player with no statistics, e.g. an inactive player. */
+    statistics: GoalkeeperStatistics | null;
 };
 
 /** A player in a match's player stats. Check `position === 'GK'` to tell which `statistics` it has. */
@@ -107,4 +109,25 @@ export type GoalieStat = GoalkeeperStatistics & {
     birthdate: ApiDate;
     teamName: string;
     teamShortcut: string;
+};
+
+/** A player in the league's top scorers. */
+export type TopScorer = {
+    playerId: number;
+    name: string;
+    surname: string;
+    jersey: number;
+    birthdate: ApiDate;
+    teamId: number;
+    teamName: string;
+    teamShortcut: string;
+    matches: number;
+    goals: number;
+    assists: number;
+    points: number;
+    shots: number;
+    positives: number;
+    negatives: number;
+    /** Plus/minus: `positives` minus `negatives`. */
+    positivesNegatives: number;
 };

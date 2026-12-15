@@ -18,8 +18,8 @@ npm install @prolificjones82/elite-league-js
 
 ## Usage
 
-The package exports `ScheduleRequest`, `StandingsRequest` and
-`GameInfoRequest`, the `League`, `GameStatus`, `EventType` and `PenaltyType`
+The package exports `ScheduleRequest`, `StandingsRequest`, `GameInfoRequest`
+and `StatsRequest`, the `League`, `GameStatus`, `EventType` and `PenaltyType`
 enums, the `toDate()` helper, and the TypeScript response types from its root
 entry point. League values are API IDs:
 
@@ -120,12 +120,15 @@ for (const event of events['1']) {
 ```
 
 Goalkeepers and skaters have different statistics, so check a player's
-`position` before reading `statistics`:
+`position` before reading `statistics`. A player with no statistics, such as an
+inactive player in the season stats, has `statistics: null`:
 
 ```ts
 const players = await gameInfoRequest.getPlayerStats(4054, 96);
 
 for (const player of players) {
+    if (!player.statistics) continue;
+
     if (player.position === 'GK') {
         console.log(player.surname, player.statistics.saves, 'saves');
     } else {
@@ -142,6 +145,25 @@ Pass an object of headers to the constructor to add to or override them, or
 
 ```js
 const scheduleRequest = new ScheduleRequest({ 'Cache-Control': 'max-age=60' });
+```
+
+### Season stats
+
+`StatsRequest` fetches statistics for a whole season:
+
+- `getTeamPlayerStats(league, season, teamId)` returns an array of a team's
+  players with their statistics for the season, in the same shape as
+  `getPlayerStats()`.
+- `getTopScorers(league, season)` returns an array of the league's scorers,
+  sorted by points.
+- `getTopGoalies(league, season)` returns an array of the league's goalkeepers.
+
+```js
+import { StatsRequest } from '@prolificjones82/elite-league-js';
+
+const statsRequest = new StatsRequest(null);
+const [leader] = await statsRequest.getTopScorers(3, 2025);
+console.log(leader.surname, leader.goals, leader.assists, leader.points);
 ```
 
 ### Timeouts and cancelling

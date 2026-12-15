@@ -15,6 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `ApiDate` and `ApiDateTime` types for the API's date strings.
 - Every request method takes an optional `{ signal }` last argument, to cancel a request or
   give it a timeout with `AbortSignal.timeout()`. `RequestOptions` types it.
+- `StatsRequest`, for season stats: a team's player stats, and the league's top scorers and
+  top goalies. Adds the `TopScorer` type.
 - `ifNoneMatch` and `onResponse` request options, and `NotModifiedError`. Read a response's ETag
   with `onResponse` and send it back with `ifNoneMatch`. If the data hasn't changed, the request
   rejects with a `NotModifiedError` instead of `Request failed: 304 Not Modified`.
@@ -34,7 +36,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   in a match's player stats have a different `statistics` object. Check `position === 'GK'`
   before reading `statistics`. The new `PlayerDetails`, `SkaterStatistics` and
   `GoalkeeperStatistics` types hold the shared fields, and `GoalieStat` reuses
-  `GoalkeeperStatistics`. A player's `stick` can be `null`.
+  `GoalkeeperStatistics`. A player's `stick` and `statistics` can be `null`.
 - **Breaking (types):** positions, game time and goal strength have their own types. A
   `PlayerPosition` is `'GK'` or a `SkaterPosition` (`FW`, `CE`, `LW`, `RW`, `DE`, `LD`, `RD`,
   `FO`), and `RosterPlayer.position` uses it. `actual_time_alias` and `actualTimeAlias` are

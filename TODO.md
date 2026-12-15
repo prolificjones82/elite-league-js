@@ -123,9 +123,9 @@ wanted. A new enum becomes a public runtime export.
 These documented feeds work on S3 and have no request method yet. Follow the pattern in
 `Schedule.ts`.
 
-- [ ] `league-team-stats/{season}/{league}/{team}.json`: season player stats for a team.
-- [ ] `league-top-scorers/{season}/{league}.json`: league scoring leaders.
-- [ ] `league-top-goalies/{season}/{league}.json`: league goalie leaders.
+- [x] `league-team-stats/{season}/{league}/{team}.json`: season player stats for a team.
+- [x] `league-top-scorers/{season}/{league}.json`: league scoring leaders.
+- [x] `league-top-goalies/{season}/{league}.json`: league goalie leaders.
 - [ ] `visualization/shots/{game}.json`: shot locations for a match. Note the field names
       `match_shot_resutl_id` (sic) and `visitor_*`, and that `match.id` is a string. The docs
       don't list the shot result values.

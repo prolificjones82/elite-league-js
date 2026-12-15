@@ -6,6 +6,7 @@ import {
     NotModifiedError,
     ScheduleRequest,
     StandingsRequest,
+    StatsRequest,
 } from '../dist/index.js';
 
 const successResponse = { ok: true, data: [] };
@@ -113,6 +114,7 @@ test('every request method passes an AbortSignal to fetch', async (t) => {
     const schedule = new ScheduleRequest(null);
     const standings = new StandingsRequest(null);
     const gameInfo = new GameInfoRequest(null);
+    const stats = new StatsRequest(null);
     const signal = new AbortController().signal;
     const options = { signal };
 
@@ -124,8 +126,11 @@ test('every request method passes an AbortSignal to fetch', async (t) => {
     await gameInfo.getPlayerStats(4054, 96, options);
     await gameInfo.getGoalieStats(4054, options);
     await gameInfo.getTeamStats(4054, 96, options);
+    await stats.getTeamPlayerStats(3, 2025, 96, options);
+    await stats.getTopScorers(3, 2025, options);
+    await stats.getTopGoalies(3, 2025, options);
 
-    assert.equal(calls.length, 8);
+    assert.equal(calls.length, 11);
     for (const [, init] of calls) {
         assert.equal(init.signal, signal);
     }
@@ -244,6 +249,33 @@ test('a 304 without an ETag header carries the ETag that was sent', async (t) =>
     await assert.rejects(
         new StandingsRequest(null).getStandings(3, 2025, { ifNoneMatch: '"sent"' }),
         { name: 'NotModifiedError', etag: '"sent"' },
+    );
+});
+
+test('getTeamPlayerStats requests the selected team, league, and season', async (t) => {
+    await assertRequest(
+        t,
+        new StatsRequest(null),
+        (request) => request.getTeamPlayerStats(3, 2025, 96),
+        '/league-team-stats/2025/3/96.json',
+    );
+});
+
+test('getTopScorers requests the selected league and season', async (t) => {
+    await assertRequest(
+        t,
+        new StatsRequest(null),
+        (request) => request.getTopScorers(4, '2024'),
+        '/league-top-scorers/2024/4.json',
+    );
+});
+
+test('getTopGoalies requests the selected league and season', async (t) => {
+    await assertRequest(
+        t,
+        new StatsRequest(null),
+        (request) => request.getTopGoalies(3, 2025),
+        '/league-top-goalies/2025/3.json',
     );
 });
 

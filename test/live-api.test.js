@@ -1,6 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { GameInfoRequest, GameStatus, ScheduleRequest, StandingsRequest } from '../dist/index.js';
+import {
+    GameInfoRequest,
+    GameStatus,
+    ScheduleRequest,
+    StandingsRequest,
+    StatsRequest,
+} from '../dist/index.js';
 
 const season = process.env.ELITE_LEAGUE_SEASON ?? String(new Date().getFullYear());
 const league = 3;
@@ -67,11 +73,11 @@ test(
         const players = await request.getPlayerStats(match.id, teamId);
         assert.ok(players.length > 0, 'player stats should not be empty');
         assert.ok(
-            players.some((p) => p.position === 'GK' && 'saves' in p.statistics),
+            players.some((p) => p.position === 'GK' && p.statistics && 'saves' in p.statistics),
             'goalkeepers should have goalkeeper statistics',
         );
         assert.ok(
-            players.some((p) => p.position !== 'GK' && 'goals' in p.statistics),
+            players.some((p) => p.position !== 'GK' && p.statistics && 'goals' in p.statistics),
             'skaters should have skater statistics',
         );
 
@@ -89,5 +95,35 @@ test(
             match.results.score.final.score_home,
             'team stats goals should match the final score',
         );
+    },
+);
+
+test(
+    'season stats methods return data from the live API',
+    { skip: process.env.ELITE_LEAGUE_LIVE_TEST !== '1' },
+    async () => {
+        const schedule = await new ScheduleRequest(null).getLeagueSchedule(league, season);
+        const teamId = schedule.matches[0].home.id;
+        const request = new StatsRequest(null);
+
+        const players = await request.getTeamPlayerStats(league, season, teamId);
+        assert.ok(players.length > 0, 'team player stats should not be empty');
+        assert.ok(
+            players.every(
+                (p) => p.statistics === null || (p.position === 'GK') === 'saves' in p.statistics,
+            ),
+            'goalkeepers, and only goalkeepers, should have goalkeeper statistics',
+        );
+
+        const scorers = await request.getTopScorers(league, season);
+        assert.ok(scorers.length > 0, 'top scorers should not be empty');
+        assert.ok(
+            scorers.every((s, i) => i === 0 || scorers[i - 1].points >= s.points),
+            'top scorers should be sorted by points',
+        );
+
+        const goalies = await request.getTopGoalies(league, season);
+        assert.ok(goalies.length > 0, 'top goalies should not be empty');
+        assert.ok(goalies.every((g) => typeof g.savesPercent === 'number'));
     },
 );
