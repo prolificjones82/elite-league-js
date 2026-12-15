@@ -102,7 +102,7 @@ wanted. A new enum becomes a public runtime export.
 - [x] Remove `getFetchParams()` once `GameInfoRequest` no longer uses it.
 - [x] Decide what to do with `EliteLeagueRequest` (an empty interface) and the request-body
       support in `makeRequest`. Every endpoint is a static GET, so a body is never sent.
-- [ ] Remove the unused `DATE_FORMAT`, `TIME_FORMAT` and `DATETIME_FORMAT` constants (PHP-style
+- [x] Remove the unused `DATE_FORMAT`, `TIME_FORMAT` and `DATETIME_FORMAT` constants (PHP-style
       format strings) from `src/Constants.ts`.
 - [ ] Include the HTTP status when a non-2xx response has a JSON body without `message`. It
       currently throws a bare `Unknown API Error`.
