@@ -1,12 +1,5 @@
 import { ApiDate } from './Dates.js';
 
-export interface Player {
-    name: string;
-    surname: string;
-    jersey: number;
-    position: string;
-}
-
 /** The player fields shared by skaters and goalkeepers in a match's player stats. */
 export type PlayerDetails = {
     id: number;

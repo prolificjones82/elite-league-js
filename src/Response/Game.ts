@@ -1,6 +1,4 @@
-import { EventType, PenaltyType } from '../Enums/index.js';
 import { ApiDateTime } from './Dates.js';
-import { Player } from './Player.js';
 import { Team } from './Team.js';
 
 export type Result = {
@@ -78,40 +76,43 @@ export type GameInfoResponse = {
     };
 };
 
-export interface GamePlayer extends Player {
+export type EventTeam = 'home' | 'visitor';
+
+/** A player as named in a match event. */
+export type EventPlayer = {
     playerId: number;
     matchPlayerId: number;
-    roster: string;
-}
+    jersey: number;
+    name: string;
+    surname: string;
+};
 
 export type GameEventList = {
     '1': PeriodEvent[];
     '2': PeriodEvent[];
     '3': PeriodEvent[];
     overtime: PeriodEvent[];
-    shootout: ShootoutEvent[];
+    /** Shootout attempts, plus the goal and any penalty recorded with them. */
+    shootout: (ShootoutEvent | GoalEvent | PenaltyEvent)[];
     last_event_time: number;
 };
 
-export interface BaseEvent {
+/** An event during play. Check `type` to tell which `data` it has. */
+export type PeriodEvent =
+    | GoalEvent
+    | PenaltyEvent
+    | GoalkeeperChangeEvent
+    | TimeoutEvent
+    | VideoReviewEvent
+    | PenaltyShotEvent;
+
+export type GoalEvent = {
+    /** Seconds into the game. */
     time: number;
-    type: EventType;
-}
-
-export interface GoalkeeperChangeEvent extends BaseEvent {
+    type: 'goal';
     data: {
         id: number;
-        team: string;
-        time: number;
-        player: GamePlayer;
-        outgoingGoalkeeper?: GamePlayer;
-    };
-}
-
-export interface GoalEvent extends BaseEvent {
-    data: {
-        id: number;
-        team: string;
+        team: EventTeam;
         currentScore: string;
         /** UK local time, e.g. "2025-09-17 19:46:59". */
         realTime: ApiDateTime;
@@ -121,49 +122,120 @@ export interface GoalEvent extends BaseEvent {
         en: boolean;
         shooting: boolean;
         technical: boolean;
-        scorer: GamePlayer;
-        assistants: GamePlayer[];
+        scorer: EventPlayer;
+        assistants: EventPlayer[];
         attendants: {
-            positive: GamePlayer[];
-            negative: GamePlayer[];
+            positive: EventPlayer[];
+            negative: EventPlayer[];
         };
     };
-}
+};
 
-export interface PenaltyEvent extends BaseEvent {
+export type PenaltyEvent = {
+    /** Seconds into the game. */
+    time: number;
+    type: 'penalty';
     data: {
         id: number;
-        team: string;
+        team: EventTeam;
         createTime: number;
-        disciplinedPlayer: GamePlayer;
-        replacedPlayer?: GamePlayer;
-        fouledPlayer?: GamePlayer;
-        from?: PenaltyTime;
-        to?: PenaltyTime;
+        /** `null` for a bench penalty. */
+        disciplinedPlayer: EventPlayer | null;
+        replacedPlayer: EventPlayer | null;
+        fouledPlayer: EventPlayer | null;
+        time: {
+            from: PenaltyTime;
+            to: PenaltyTime;
+        };
+        /** Seconds. */
         duration: number;
         shooting: boolean;
         disciplined_functionary: boolean;
         disciplined_bm: boolean;
-        codename: PenaltyType;
+        /** The API's penalty code, e.g. "SLASH" or "DELAY-THR". */
+        codename: string;
     };
-}
+};
 
 export type PenaltyTime = {
-    /** UK local time, e.g. "2025-09-17 19:46:59". */
-    realTime: ApiDateTime;
+    /** UK local time, e.g. "2025-09-17 19:46:59". Sometimes empty in `to`. */
+    realTime: ApiDateTime | '';
     scoreboardTime: number;
 };
 
-export interface ShootoutEvent extends BaseEvent {
+export type GoalkeeperChangeEvent = {
+    /** Seconds into the game. */
+    time: number;
+    type: 'goalkeeperChange';
     data: {
         id: number;
-        team: string;
-        scorer: GamePlayer;
-        goalkeeper: GamePlayer;
+        team: EventTeam;
+        time: number;
+        /** The goalkeeper coming on, or `null` when the net is left empty. */
+        player: EventPlayer | null;
+        /** The goalkeeper going off, or `null` when the net was empty (as at the start of the game). */
+        outgoingGoalkeeper: EventPlayer | null;
+    };
+};
+
+export type TimeoutEvent = {
+    /** Seconds into the game. */
+    time: number;
+    type: 'timeout';
+    data: {
+        id: number;
+        team: EventTeam;
+    };
+};
+
+export type VideoReviewEvent = {
+    /** Seconds into the game. */
+    time: number;
+    type: 'videoReview';
+    data: {
+        id: number;
+        team: EventTeam;
+        teamId: number;
+        teamShortcut: string;
+        /** UK local time, e.g. "2025-09-17 19:46:59". */
+        realTime: ApiDateTime;
+        scoreboardTime: number;
+        /** Who asked for the review, e.g. "Initiated by referees". */
+        goalReview: string;
+        /** "Goal" or "No goal". */
+        onIceDecision: string;
+        reasonForReview: string;
+        /** "Goal" or "No goal". */
+        decisionAfterReview: string;
+    };
+};
+
+/** A penalty shot awarded during play (the API's `penaltyShootout`), not the game's shootout. */
+export type PenaltyShotEvent = {
+    /** Seconds into the game. */
+    time: number;
+    type: 'penaltyShootout';
+    data: {
+        id: number;
+        team: EventTeam;
+        shooter: EventPlayer;
+        goalkeeper: EventPlayer;
+        disciplinedPlayer: EventPlayer;
+        /** Missing on some penalty shots. */
+        isGoal?: boolean;
+    };
+};
+
+/** One attempt in the shootout. Unlike other events, it has no `time`. */
+export type ShootoutEvent = {
+    type: 'shootout';
+    data: {
+        id: number;
+        team: EventTeam;
+        scorer: EventPlayer;
+        goalkeeper: EventPlayer;
         order: number;
         scored: boolean;
         currentScore: string;
     };
-}
-
-export type PeriodEvent = GoalkeeperChangeEvent | GoalEvent | PenaltyEvent;
+};

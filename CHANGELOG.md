@@ -28,6 +28,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   before reading `statistics`. The new `PlayerDetails`, `SkaterStatistics` and
   `GoalkeeperStatistics` types hold the shared fields, and `GoalieStat` reuses
   `GoalkeeperStatistics`.
+- **Breaking (types):** the match event types match the live payloads. Each event's `type` is
+  the string the API sends (`'goal'`, `'penalty'` and so on), so checking `type` narrows
+  `data`. New `TimeoutEvent`, `VideoReviewEvent` and `PenaltyShotEvent` types, plus
+  `EventPlayer` and `EventTeam`. Penalty times are under `data.time.from` and `data.time.to`,
+  fields the API sends as `null` are typed `| null`, `codename` is a `string`, and
+  `ShootoutEvent` has no `time`. `BaseEvent`, `GamePlayer` and `Player` are removed.
 
 - **Breaking (types):** `ScheduleGame` now matches the data the API sends. `start_date` is a
   `string` (e.g. `"2025-09-17 19:30:00"`, local time with no time zone) instead of `Date`,

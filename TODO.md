@@ -38,7 +38,7 @@ live API.
 - [x] Fix `getTeamStats`. The path is `/match-detail/team-stats/{game}/{team}.json` (from the
       docs, returns 200 on S3), not `/matches/team-stats/{game}/{team}.json`. `TeamStat` already
       matches the payload.
-- [ ] Rework the response types to match the live payloads:
+- [x] Rework the response types to match the live payloads:
     - [x] `game-info.json` is `{ gameInfo, roster }`, not a flat `GameInfo`. `roster.home` and
           `roster.visitor` are objects keyed by roster code (`"101"`, `"102"`, `"211"`, ...). Each
           entry has `playerId`, `matchPlayerId`, `name`, `surname`, `jersey`, `position`,
@@ -55,15 +55,22 @@ live API.
           (`teamId`, `matches`, `saves`, `savesPercent` and the other `GoalieStat` fields), so
           `PlayerStat` only fits skaters. `PlayerStat` is now `SkaterStat | GoalkeeperStat`,
           told apart by `position`.
-    - [ ] Check the goalkeeper change and penalty event fields. The docs cut both examples off,
-          so only the live payload can tell (`player` and `outgoingGoalkeeper` can be `null`).
-- [ ] Fix `EventType`. The API sends `goal`, `penalty`, `goalkeeperChange` and `timeout`. The
-      enum has no `timeout`, and the duplicate `GOAL_EVENT`-style members share values with the
-      lowercase ones. Decide whether this becomes a display mapping like `GameStatus`. Changing it
-      is a breaking change to a public enum.
+    - [x] Check the goalkeeper change and penalty event fields. The docs cut both examples off,
+          so only the live payload can tell. The event types now cover all seven event types
+          and their nulls, checked against 60 matches.
+- [ ] Fix `EventType`. The API sends `goal`, `penalty`, `goalkeeperChange`, `timeout`,
+      `videoReview`, `penaltyShootout` and, in the shootout, `shootout`. The enum has only the
+      first three, and the duplicate `GOAL_EVENT`-style members share values with the lowercase
+      ones. Events keep the raw `type`, because narrowing depends on it, so this must not rewrite
+      `type` the way `ScheduleRequest` rewrites `status`. Offer display text as a lookup instead
+      (`EventType[e.type]`). Changing it is a breaking change to a public enum.
 - [ ] Fix `PenaltyType`. The API sends codes such as `BOARD` and `DELAY-THR`, not `BOARD_TYPE`,
-      so no key matches. The docs don't list penalty codes, so collect them from live payloads
-      before remapping. Also a breaking change.
+      so no key matches. The docs don't list penalty codes. These came from 60 matches in the
+      2025 season: `ABUSE`, `BOARD`, `CHE-H`, `CROSS`, `DELAY-CHA`, `DELAY-EQ`, `DELAY-FO`,
+      `DELAY-FR`, `DELAY-LUP`, `DELAY-THR`, `DG-SHO`, `DIVE`, `ELBOW`, `FIGHT`, `FIGHT-AGR`,
+      `FIGHT-INST`, `FIGHT-JER`, `FIGHT-SEC`, `GK-INT`, `HI-ST`, `HO-ST`, `HOLD`, `HOOK`,
+      `INTRF`, `KNEE`, `PS-INT`, `ROUGH`, `SLASH`, `TOO-M`, `TRIP`, `UNSP`. Expect more in other
+      matches, so unknown codes must still work. Also a breaking change.
 - [ ] Add mocked tests (URL, method, headers) and live tests for each method.
 - [ ] Export `GameInfoRequest` from `src/index.ts`, update the export list in
       `test/package-import.test.js`, and document it in the README.
