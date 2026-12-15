@@ -104,7 +104,7 @@ wanted. A new enum becomes a public runtime export.
       support in `makeRequest`. Every endpoint is a static GET, so a body is never sent.
 - [x] Remove the unused `DATE_FORMAT`, `TIME_FORMAT` and `DATETIME_FORMAT` constants (PHP-style
       format strings) from `src/Constants.ts`.
-- [ ] Include the HTTP status when a non-2xx response has a JSON body without `message`. It
+- [x] Include the HTTP status when a non-2xx response has a JSON body without `message`. It
       currently throws a bare `Unknown API Error`.
 - [ ] Consider accepting an `AbortSignal` or timeout per request.
 - [ ] Decide how to handle ETags. Every S3 response has one, and `If-None-Match` returns a 304

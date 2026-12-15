@@ -108,11 +108,24 @@ test('request methods reject API errors with the response message', async (t) =>
     });
 });
 
-test('request methods use a fallback message when the API omits one', async (t) => {
-    t.mock.method(globalThis, 'fetch', async () => ({
-        ok: false,
-        json: async () => ({ ok: false }),
-    }));
+test('an HTTP error with a JSON body but no message rejects with the HTTP status', async (t) => {
+    t.mock.method(
+        globalThis,
+        'fetch',
+        async () =>
+            new Response(JSON.stringify({ ok: false }), {
+                status: 500,
+                statusText: 'Internal Server Error',
+            }),
+    );
+
+    await assert.rejects(new StandingsRequest(null).getStandings(3, 2025), {
+        message: 'Request failed: 500 Internal Server Error',
+    });
+});
+
+test('an ok: false body with no message in a successful response uses a fallback', async (t) => {
+    t.mock.method(globalThis, 'fetch', async () => new Response(JSON.stringify({ ok: false })));
 
     await assert.rejects(new StandingsRequest(null).getStandings(3, 2025), {
         message: 'Unknown API Error',

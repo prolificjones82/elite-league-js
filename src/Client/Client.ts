@@ -68,6 +68,7 @@ export abstract class Client implements ConnectionInterface {
 
         const requestPath = path.startsWith('/') ? path.slice(1) : path;
         const request = await fetch(`${BASE_URL}/${requestPath}`, params);
+        const httpError = `Request failed: ${request.status} ${request.statusText}`.trim();
         let response;
 
         try {
@@ -75,15 +76,17 @@ export abstract class Client implements ConnectionInterface {
         } catch (cause) {
             // e.g. S3 answers a missing file with a 404 and an XML body
             if (!request.ok) {
-                throw new Error(`Request failed: ${request.status} ${request.statusText}`.trim(), {
-                    cause,
-                });
+                throw new Error(httpError, { cause });
             }
 
             throw new Error('The API returned a response that is not valid JSON.', { cause });
         }
 
-        if (!request.ok || response?.ok === false) {
+        if (!request.ok) {
+            throw new Error(response?.message || httpError);
+        }
+
+        if (response?.ok === false) {
             throw new Error(response.message || 'Unknown API Error');
         }
 

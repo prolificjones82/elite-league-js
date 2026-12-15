@@ -68,6 +68,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- An HTTP error whose JSON body has no `message` rejects with `Request failed: <status>
+<statusText>` instead of a bare `Unknown API Error`.
 - Requests for a season or team that doesn't exist reject with `Request failed: 404 Not Found`
   instead of a `SyntaxError` from parsing the API's XML error page. A successful response that
   isn't JSON rejects with a clear error too. The original error is kept as `cause`.
