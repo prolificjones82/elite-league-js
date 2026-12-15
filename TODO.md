@@ -29,9 +29,9 @@ clubs }`), not the docs' flat team list.
 `src/Request/GameInfo.ts` is not public and does not work. Every method would fail against the
 live API.
 
-- [ ] Move every method onto `makeRequest`. They call `fetch(path, ...)` with a relative path, so
+- [x] Move every method onto `makeRequest`. They call `fetch(path, ...)` with a relative path, so
       `BASE_URL` is never added.
-- [ ] Remove the `response.ok` body check. None of these payloads has an `ok` field, so every call
+- [x] Remove the `response.ok` body check. None of these payloads has an `ok` field, so every call
       would throw `Unknown API Error`.
 - [ ] Fix `getTeamStats`. The path is `/match-detail/team-stats/{game}/{team}.json` (from the
       docs, returns 200 on S3), not `/matches/team-stats/{game}/{team}.json`. `TeamStat` already
