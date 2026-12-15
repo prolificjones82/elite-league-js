@@ -1,8 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { GameStatus, ScheduleRequest, StandingsRequest } from '../dist/index.js';
-// Not exported from the package yet
-import { GameInfoRequest } from '../dist/Request/GameInfo.js';
+import { GameInfoRequest, GameStatus, ScheduleRequest, StandingsRequest } from '../dist/index.js';
 
 const successResponse = { ok: true, data: [] };
 const baseUrl = 'https://s3-eu-west-1.amazonaws.com/eihl.hokejovyzapis.cz';

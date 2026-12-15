@@ -1,8 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { GameStatus, ScheduleRequest, StandingsRequest } from '../dist/index.js';
-// Not exported from the package yet
-import { GameInfoRequest } from '../dist/Request/GameInfo.js';
+import { GameInfoRequest, GameStatus, ScheduleRequest, StandingsRequest } from '../dist/index.js';
 
 const season = process.env.ELITE_LEAGUE_SEASON ?? String(new Date().getFullYear());
 const league = 3;

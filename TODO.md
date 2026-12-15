@@ -75,7 +75,7 @@ live API.
       code list with names. The `DELAY-*` and `FIGHT-*` variants, `DG-SHO` and `PS-INT` aren't in
       any published IIHF or IOC list, so `PenaltyType` gives them their family name for now.
 - [x] Add mocked tests (URL, method, headers) and live tests for each method.
-- [ ] Export `GameInfoRequest` from `src/index.ts`, update the export list in
+- [x] Export `GameInfoRequest` from `src/index.ts`, update the export list in
       `test/package-import.test.js`, and document it in the README. Include an example of
       narrowing an event on `type` and showing its `EventType[event.type]` display text.
 

@@ -1,7 +1,7 @@
 # Elite Ice Hockey League (EIHL) JS SDK
 
-An ES module SDK for retrieving schedules and standings from the Elite League
-API. Requests use the API's public JSON endpoints and return parsed response
+An ES module SDK for retrieving schedules, standings and match details from the
+Elite League API. Requests use the API's public JSON endpoints and return parsed response
 data. TypeScript types are included.
 
 The package is ESM-only. From CommonJS, load it with `await import()`.
@@ -18,9 +18,10 @@ npm install @prolificjones82/elite-league-js
 
 ## Usage
 
-The package exports `ScheduleRequest` and `StandingsRequest`, the `League`,
-`GameStatus`, `EventType` and `PenaltyType` enums, and the TypeScript response
-types from its root entry point. League values are API IDs:
+The package exports `ScheduleRequest`, `StandingsRequest` and
+`GameInfoRequest`, the `League`, `GameStatus`, `EventType` and `PenaltyType`
+enums, the `toDate()` helper, and the TypeScript response types from its root
+entry point. League values are API IDs:
 
 | League        |  ID |
 | ------------- | --: |
@@ -78,6 +79,60 @@ kickOff.toLocaleString('en-GB', { timeZone: 'Europe/London' }); // '17/09/2025, 
 ```
 
 `toDate()` throws a `RangeError` for a value in any other format.
+
+### Match details
+
+`GameInfoRequest` fetches the details of one match. Its methods take a match
+`id` from the schedule and, where needed, a team ID:
+
+- `getGameInfoAndRoster(gameId)` returns `{ gameInfo, roster }`: the venue,
+  officials, attendance and score, plus each team's roster keyed by roster code
+  (`'101'` is the starting goalkeeper).
+- `getGameEvents(gameId)` returns the events of periods `'1'`, `'2'` and `'3'`,
+  `overtime` and `shootout`.
+- `getPlayerStats(gameId, teamId)` returns an array of a team's players with
+  their statistics for the match.
+- `getGoalieStats(gameId)` returns an array of both teams' goalkeepers.
+- `getTeamStats(gameId, teamId)` returns a team's statistics for the match.
+
+Each event's `type` is the string the API sends, such as `'goal'` or
+`'penalty'`. Checking it tells TypeScript which `data` the event has, and
+`EventType[event.type]` gives its display text:
+
+```ts
+import { EventType, GameInfoRequest, PenaltyType } from '@prolificjones82/elite-league-js';
+
+const gameInfoRequest = new GameInfoRequest(null);
+const events = await gameInfoRequest.getGameEvents(4054);
+
+for (const event of events['1']) {
+    if (event.type === 'goal') {
+        console.log(EventType[event.type], event.data.scorer.surname, event.data.currentScore);
+    }
+
+    if (event.type === 'penalty') {
+        // The API can send penalty codes that PenaltyType doesn't list
+        const code = event.data.codename;
+        const name = code in PenaltyType ? PenaltyType[code as keyof typeof PenaltyType] : code;
+        console.log(EventType[event.type], name, event.data.duration / 60, 'min');
+    }
+}
+```
+
+Goalkeepers and skaters have different statistics, so check a player's
+`position` before reading `statistics`:
+
+```ts
+const players = await gameInfoRequest.getPlayerStats(4054, 96);
+
+for (const player of players) {
+    if (player.position === 'GK') {
+        console.log(player.surname, player.statistics.saves, 'saves');
+    } else {
+        console.log(player.surname, player.statistics.points.home + player.statistics.points.away);
+    }
+}
+```
 
 ### Request headers
 

@@ -13,6 +13,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (`"2025-09-17 19:30:00"`) into a `Date`, giving the right moment whatever time zone the code
   runs in.
 - `ApiDate` and `ApiDateTime` types for the API's date strings.
+- `GameInfoRequest` is now exported, for a match's details, roster, events, player stats,
+  goalie stats and team stats. Its methods previously failed on every call.
 
 ### Changed
 
