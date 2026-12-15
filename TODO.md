@@ -41,7 +41,7 @@ live API.
           `roster.visitor` are objects keyed by roster code (`"101"`, `"102"`, `"211"`, ...). Each
           entry has `playerId`, `matchPlayerId`, `name`, `surname`, `jersey`, `position`,
           `roster` and `startingSix`.
-    - [ ] `period-events.json` has the keys `"1"`, `"2"`, `"3"`, `overtime`, `shootout` and
+    - [x] `period-events.json` has the keys `"1"`, `"2"`, `"3"`, `overtime`, `shootout` and
           `last_event_time`. Only the regulation periods are wrong in the current type (it uses
           `period_one` and so on).
     - [ ] `team-stats/{team}.json` is an array of players, not one `PlayerStat`.

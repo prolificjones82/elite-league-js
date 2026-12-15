@@ -84,9 +84,9 @@ export interface GamePlayer extends Player {
 }
 
 export type GameEventList = {
-    period_one: PeriodEvent[];
-    period_two: PeriodEvent[];
-    period_three: PeriodEvent[];
+    '1': PeriodEvent[];
+    '2': PeriodEvent[];
+    '3': PeriodEvent[];
     overtime: PeriodEvent[];
     shootout: ShootoutEvent[];
     last_event_time: number;
