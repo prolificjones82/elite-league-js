@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { GameStatus, ScheduleRequest, StandingsRequest } from '../dist/index.js';
+// Not exported from the package yet
+import { GameInfoRequest } from '../dist/Request/GameInfo.js';
 
 const successResponse = { ok: true, data: [] };
 const baseUrl = 'https://s3-eu-west-1.amazonaws.com/eihl.hokejovyzapis.cz';
@@ -49,6 +51,51 @@ test('getStandings requests the selected league and season', async (t) => {
         new StandingsRequest(null),
         (request) => request.getStandings(5, '2023'),
         '/table/2023/5.json',
+    );
+});
+
+test('getGameInfoAndRoster requests the selected game', async (t) => {
+    await assertRequest(
+        t,
+        new GameInfoRequest(null),
+        (request) => request.getGameInfoAndRoster(4054),
+        '/matches/4054/game-info.json',
+    );
+});
+
+test('getGameEvents requests the selected game', async (t) => {
+    await assertRequest(
+        t,
+        new GameInfoRequest(null),
+        (request) => request.getGameEvents('4054'),
+        '/matches/4054/period-events.json',
+    );
+});
+
+test('getPlayerStats requests the selected game and team', async (t) => {
+    await assertRequest(
+        t,
+        new GameInfoRequest(null),
+        (request) => request.getPlayerStats(4054, 96),
+        '/matches/4054/team-stats/96.json',
+    );
+});
+
+test('getGoalieStats requests the selected game', async (t) => {
+    await assertRequest(
+        t,
+        new GameInfoRequest(null),
+        (request) => request.getGoalieStats(4054),
+        '/matches/4054/top-goalies.json',
+    );
+});
+
+test('getTeamStats requests the selected game and team', async (t) => {
+    await assertRequest(
+        t,
+        new GameInfoRequest(null),
+        (request) => request.getTeamStats('4054', '96'),
+        '/match-detail/team-stats/4054/96.json',
     );
 });
 

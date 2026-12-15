@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { ScheduleRequest, StandingsRequest } from '../dist/index.js';
+import { GameStatus, ScheduleRequest, StandingsRequest } from '../dist/index.js';
+// Not exported from the package yet
+import { GameInfoRequest } from '../dist/Request/GameInfo.js';
 
 const season = process.env.ELITE_LEAGUE_SEASON ?? String(new Date().getFullYear());
 const league = 3;
@@ -33,6 +35,61 @@ test(
         assert.ok(
             standings.every((group) => Array.isArray(group.clubs)),
             'each standings group should contain clubs',
+        );
+    },
+);
+
+test(
+    'game info methods return data for a finished match from the live API',
+    { skip: process.env.ELITE_LEAGUE_LIVE_TEST !== '1' },
+    async () => {
+        const schedule = await new ScheduleRequest(null).getLeagueSchedule(league, season);
+        const match = schedule.matches.find((m) => m.status === GameStatus.AFTER_MATCH);
+        assert.ok(match, `season ${season} should have a finished match`);
+
+        const request = new GameInfoRequest(null);
+        const teamId = match.home.id;
+
+        const info = await request.getGameInfoAndRoster(match.id);
+        assert.equal(info.gameInfo.teamInfo.home.id, teamId, 'game info should be for the match');
+        assert.ok(
+            Object.values(info.roster.home).some((player) => player.roster === '101'),
+            'home roster should have a starting goalkeeper',
+        );
+
+        const events = await request.getGameEvents(match.id);
+        for (const period of ['1', '2', '3', 'overtime', 'shootout']) {
+            assert.ok(Array.isArray(events[period]), `events should have period ${period}`);
+        }
+        assert.ok(
+            events['1'].every((event) => typeof event.type === 'string' && 'data' in event),
+            'each event should have a type and data',
+        );
+
+        const players = await request.getPlayerStats(match.id, teamId);
+        assert.ok(players.length > 0, 'player stats should not be empty');
+        assert.ok(
+            players.some((p) => p.position === 'GK' && 'saves' in p.statistics),
+            'goalkeepers should have goalkeeper statistics',
+        );
+        assert.ok(
+            players.some((p) => p.position !== 'GK' && 'goals' in p.statistics),
+            'skaters should have skater statistics',
+        );
+
+        const goalies = await request.getGoalieStats(match.id);
+        assert.ok(goalies.length > 0, 'goalie stats should not be empty');
+        assert.ok(
+            goalies.every((g) => typeof g.saves === 'number'),
+            'each goalie has saves',
+        );
+
+        const teamStats = await request.getTeamStats(match.id, teamId);
+        assert.equal(typeof teamStats.goals, 'number', 'team stats should include goals');
+        assert.equal(
+            teamStats.goals,
+            match.results.score.final.score_home,
+            'team stats goals should match the final score',
         );
     },
 );
