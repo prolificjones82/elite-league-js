@@ -45,8 +45,8 @@ live API.
           `last_event_time`. Only the regulation periods are wrong in the current type (it uses
           `period_one` and so on).
     - [x] `team-stats/{team}.json` is an array of players, not one `PlayerStat`.
-    - [ ] `top-goalies.json` is an array, not `{ data: [...] }` (`GoalieStatList`). `GoalieStat`
-          is missing `jersey`.
+    - [x] `top-goalies.json` is an array, not `{ data: [...] }` (`GoalieStatList`). `GoalieStat`
+          inherited a `position` from `Player` that the payload doesn't have.
     - [ ] `birthdate`, `realTime` and similar fields are strings, not `Date`. The docs say all
           times are UTC, but `start_date` is commented as local time in `ScheduleGame`; check
           which is right.

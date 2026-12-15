@@ -2,7 +2,7 @@ import { Client } from '../Client/index.js';
 import {
     GameEventList,
     GameInfoResponse,
-    GoalieStatList,
+    GoalieStat,
     PlayerStat,
     TeamStat,
 } from '../Response/index.js';
@@ -26,10 +26,10 @@ export class GameInfoRequest extends Client {
         return this.makeRequest<PlayerStat[]>('get', path);
     }
 
-    async getGoalieStats(gameId: string | number): Promise<GoalieStatList> {
+    async getGoalieStats(gameId: string | number): Promise<GoalieStat[]> {
         const path = `/matches/${String(gameId)}/top-goalies.json`;
 
-        return this.makeRequest<GoalieStatList>('get', path);
+        return this.makeRequest<GoalieStat[]>('get', path);
     }
 
     async getTeamStats(gameId: string | number, teamId: string | number): Promise<TeamStat> {

@@ -52,12 +52,11 @@ export type PlayerStatPoint = {
     away: number;
 };
 
-export type GoalieStatList = {
-    data: GoalieStat[];
-};
-
-export interface GoalieStat extends Player {
+export type GoalieStat = {
     playerId: number;
+    name: string;
+    surname: string;
+    jersey: number;
     birthdate: Date;
     teamId: number;
     teamName: string;
@@ -82,4 +81,4 @@ export interface GoalieStat extends Player {
     milestoneGames: number;
     milestoneShutouts: number;
     milestoneWins: number;
-}
+};
