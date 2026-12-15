@@ -34,6 +34,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `EventPlayer` and `EventTeam`. Penalty times are under `data.time.from` and `data.time.to`,
   fields the API sends as `null` are typed `| null`, `codename` is a `string`, and
   `ShootoutEvent` has no `time`. `BaseEvent`, `GamePlayer` and `Player` are removed.
+- **Breaking:** `EventType` is keyed by the event types the API sends, so `EventType[event.type]`
+  gives an event's display text. It adds `timeout`, `videoReview`, `penaltyShootout` ('Penalty
+  Shot') and `shootout`, and removes `GOAL_EVENT`, `PENALTY_EVENT`, `GOALKEEPER_CHANGE_EVENT`
+  and `SHOOTOUT_EVENT`.
 
 - **Breaking (types):** `ScheduleGame` now matches the data the API sends. `start_date` is a
   `string` (e.g. `"2025-09-17 19:30:00"`, local time with no time zone) instead of `Date`,

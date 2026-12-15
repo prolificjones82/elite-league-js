@@ -29,3 +29,19 @@ test('League enum is exported with the API league IDs', async () => {
     assert.equal(League.CHALLENGE_CUP, 4);
     assert.equal(League.PLAYOFFS, 5);
 });
+
+test('EventType is keyed by the event types the API sends', async () => {
+    const { EventType } = await import('@prolificjones82/elite-league-js');
+
+    assert.deepEqual(Object.keys(EventType), [
+        'goal',
+        'penalty',
+        'goalkeeperChange',
+        'timeout',
+        'videoReview',
+        'penaltyShootout',
+        'shootout',
+    ]);
+    assert.equal(EventType['goal'], 'Goal');
+    assert.equal(EventType['penaltyShootout'], 'Penalty Shot');
+});

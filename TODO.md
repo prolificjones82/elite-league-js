@@ -58,7 +58,7 @@ live API.
     - [x] Check the goalkeeper change and penalty event fields. The docs cut both examples off,
           so only the live payload can tell. The event types now cover all seven event types
           and their nulls, checked against 60 matches.
-- [ ] Fix `EventType`. The API sends `goal`, `penalty`, `goalkeeperChange`, `timeout`,
+- [x] Fix `EventType`. The API sends `goal`, `penalty`, `goalkeeperChange`, `timeout`,
       `videoReview`, `penaltyShootout` and, in the shootout, `shootout`. The enum has only the
       first three, and the duplicate `GOAL_EVENT`-style members share values with the lowercase
       ones. Events keep the raw `type`, because narrowing depends on it, so this must not rewrite
@@ -73,7 +73,8 @@ live API.
       matches, so unknown codes must still work. Also a breaking change.
 - [ ] Add mocked tests (URL, method, headers) and live tests for each method.
 - [ ] Export `GameInfoRequest` from `src/index.ts`, update the export list in
-      `test/package-import.test.js`, and document it in the README.
+      `test/package-import.test.js`, and document it in the README. Include an example of
+      narrowing an event on `type` and showing its `EventType[event.type]` display text.
 
 ## Documented values to type
 
