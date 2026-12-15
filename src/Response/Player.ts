@@ -1,3 +1,5 @@
+import { ApiDate } from './Dates.js';
+
 export interface Player {
     name: string;
     surname: string;
@@ -8,7 +10,7 @@ export interface Player {
 export interface PlayerStat extends Player {
     id: number;
     firstname: string;
-    birthdate: Date;
+    birthdate: ApiDate;
     active: boolean;
     stick: string;
     weight: number;
@@ -57,7 +59,7 @@ export type GoalieStat = {
     name: string;
     surname: string;
     jersey: number;
-    birthdate: Date;
+    birthdate: ApiDate;
     teamId: number;
     teamName: string;
     teamShortcut: string;

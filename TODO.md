@@ -19,6 +19,8 @@ clubs }`), not the docs' flat team list.
 - Match team stats: the docs show `faceOffsWon` and `hits` as strings and include `xG`. On S3 they
   are numbers, there's no `xG`, and there's an extra `faceOffsTotal`. `TeamStat` matches S3.
 - Match player stats: the docs include `xG` and `top5`. S3 has neither.
+- Times: the docs say all times are UTC. On S3, `start_date` and event `realTime` are UK local
+  time (games start at 19:00 in both BST and GMT).
 - Period events: the docs list `goal`, `penalty` and `goalkeeperChange`. S3 also sends `timeout`.
 - Several documented feeds return 404 on S3: `league-playoffs`, `league-all-team-stats`,
   `league-team-top-scorers`, `league-team-top-goalies`, `matches/{game}/top-scorers` and
@@ -47,9 +49,11 @@ live API.
     - [x] `team-stats/{team}.json` is an array of players, not one `PlayerStat`.
     - [x] `top-goalies.json` is an array, not `{ data: [...] }` (`GoalieStatList`). `GoalieStat`
           inherited a `position` from `Player` that the payload doesn't have.
-    - [ ] `birthdate`, `realTime` and similar fields are strings, not `Date`. The docs say all
-          times are UTC, but `start_date` is commented as local time in `ScheduleGame`; check
-          which is right.
+    - [x] `birthdate`, `realTime` and similar fields are strings, not `Date`. They are now
+          `ApiDate` and `ApiDateTime`, and `toDate()` turns them into a `Date`.
+    - [ ] In `team-stats/{team}.json`, goalkeepers have a different `statistics` object
+          (`teamId`, `matches`, `saves`, `savesPercent` and the other `GoalieStat` fields), so
+          `PlayerStat` only fits skaters.
     - [ ] Check the goalkeeper change and penalty event fields. The docs cut both examples off,
           so only the live payload can tell (`player` and `outgoingGoalkeeper` can be `null`).
 - [ ] Fix `EventType`. The API sends `goal`, `penalty`, `goalkeeperChange` and `timeout`. The

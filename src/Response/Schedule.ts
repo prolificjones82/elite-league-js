@@ -1,4 +1,5 @@
 import { GameStatus, League } from '../Enums/index.js';
+import { ApiDateTime } from './Dates.js';
 import { Result } from './Game.js';
 import { Team } from './Team.js';
 
@@ -8,8 +9,8 @@ export type Schedule = {
 
 export type ScheduleGame = {
     id: number;
-    /** Local date and time as sent by the API, e.g. "2025-09-17 19:30:00" (no time zone). */
-    start_date: string;
+    /** UK local date and time, e.g. "2025-09-17 19:30:00". Use `toDate()` to get a `Date`. */
+    start_date: ApiDateTime;
     league_id: League;
     league: string;
     /** The season's start year as a string, e.g. "2025". */

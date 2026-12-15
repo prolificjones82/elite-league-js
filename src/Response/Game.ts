@@ -1,4 +1,5 @@
 import { EventType, PenaltyType } from '../Enums/index.js';
+import { ApiDateTime } from './Dates.js';
 import { Player } from './Player.js';
 import { Team } from './Team.js';
 
@@ -112,7 +113,8 @@ export interface GoalEvent extends BaseEvent {
         id: number;
         team: string;
         currentScore: string;
-        realTime: Date;
+        /** UK local time, e.g. "2025-09-17 19:46:59". */
+        realTime: ApiDateTime;
         scoreboardTime: number;
         balance: string;
         ea: boolean;
@@ -147,7 +149,8 @@ export interface PenaltyEvent extends BaseEvent {
 }
 
 export type PenaltyTime = {
-    realTime: Date;
+    /** UK local time, e.g. "2025-09-17 19:46:59". */
+    realTime: ApiDateTime;
     scoreboardTime: number;
 };
 

@@ -18,7 +18,7 @@ test('built package imports in plain Node without a custom loader', () => {
 
     assert.equal(
         output.trim(),
-        'EventType,GameStatus,League,PenaltyType,ScheduleRequest,StandingsRequest',
+        'EventType,GameStatus,League,PenaltyType,ScheduleRequest,StandingsRequest,toDate',
     );
 });
 

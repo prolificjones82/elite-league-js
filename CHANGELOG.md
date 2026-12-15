@@ -7,7 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `toDate()` turns an API date (`"1999-02-15"`) or UK local date and time
+  (`"2025-09-17 19:30:00"`) into a `Date`, giving the right moment whatever time zone the code
+  runs in.
+- `ApiDate` and `ApiDateTime` types for the API's date strings.
+
 ### Changed
+
+- **Breaking (types):** `ScheduleGame.start_date` is `ApiDateTime` instead of `string`, and
+  `birthdate` and `realTime` fields are `ApiDate` and `ApiDateTime` instead of `Date`. They are
+  still strings at runtime.
+- **Breaking (types):** the game info types match the live payloads. `GameInfo` no longer has a
+  `roster` field (see the new `GameInfoResponse`, `GameRoster` and `RosterPlayer`),
+  `GameEventList` keys its periods `'1'`, `'2'` and `'3'` instead of `period_one` and so on,
+  `GoalieStat` no longer extends `Player`, and `GoalieStatList` is removed.
 
 - **Breaking (types):** `ScheduleGame` now matches the data the API sends. `start_date` is a
   `string` (e.g. `"2025-09-17 19:30:00"`, local time with no time zone) instead of `Date`,

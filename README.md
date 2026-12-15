@@ -63,7 +63,21 @@ The `league` argument is a league ID from the table above. The `season` and
 `teamId` arguments accept either a string or a number.
 
 A match's `start_date` is returned as the API sends it: a string such as
-`'2025-09-17 19:30:00'`, in local time with no time zone.
+`'2025-09-17 19:30:00'`, in UK local time with no time zone. Passing it to
+`new Date()` reads it in the time zone of the machine running the code, which
+is wrong outside the UK. Use `toDate()` instead. It returns the right moment
+wherever the code runs, and it also takes date-only values such as a player's
+`birthdate`:
+
+```ts
+import { toDate } from '@prolificjones82/elite-league-js';
+
+const kickOff = toDate(match.start_date);
+
+kickOff.toLocaleString('en-GB', { timeZone: 'Europe/London' }); // '17/09/2025, 19:30:00'
+```
+
+`toDate()` throws a `RangeError` for a value in any other format.
 
 ### Request headers
 
