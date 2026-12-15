@@ -33,7 +33,7 @@ export class GameInfoRequest extends Client {
     }
 
     async getTeamStats(gameId: string | number, teamId: string | number): Promise<TeamStat> {
-        const path = `/matches/team-stats/${String(gameId)}/${String(teamId)}.json`;
+        const path = `/match-detail/team-stats/${String(gameId)}/${String(teamId)}.json`;
 
         return this.makeRequest<TeamStat>('get', path);
     }

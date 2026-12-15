@@ -33,7 +33,7 @@ live API.
       `BASE_URL` is never added.
 - [x] Remove the `response.ok` body check. None of these payloads has an `ok` field, so every call
       would throw `Unknown API Error`.
-- [ ] Fix `getTeamStats`. The path is `/match-detail/team-stats/{game}/{team}.json` (from the
+- [x] Fix `getTeamStats`. The path is `/match-detail/team-stats/{game}/{team}.json` (from the
       docs, returns 200 on S3), not `/matches/team-stats/{game}/{team}.json`. `TeamStat` already
       matches the payload.
 - [ ] Rework the response types to match the live payloads:
