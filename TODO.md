@@ -44,7 +44,7 @@ live API.
     - [x] `period-events.json` has the keys `"1"`, `"2"`, `"3"`, `overtime`, `shootout` and
           `last_event_time`. Only the regulation periods are wrong in the current type (it uses
           `period_one` and so on).
-    - [ ] `team-stats/{team}.json` is an array of players, not one `PlayerStat`.
+    - [x] `team-stats/{team}.json` is an array of players, not one `PlayerStat`.
     - [ ] `top-goalies.json` is an array, not `{ data: [...] }` (`GoalieStatList`). `GoalieStat`
           is missing `jersey`.
     - [ ] `birthdate`, `realTime` and similar fields are strings, not `Date`. The docs say all

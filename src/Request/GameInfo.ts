@@ -20,10 +20,10 @@ export class GameInfoRequest extends Client {
         return this.makeRequest<GameEventList>('get', path);
     }
 
-    async getPlayerStats(gameId: string | number, teamId: string | number): Promise<PlayerStat> {
+    async getPlayerStats(gameId: string | number, teamId: string | number): Promise<PlayerStat[]> {
         const path = `/matches/${String(gameId)}/team-stats/${String(teamId)}.json`;
 
-        return this.makeRequest<PlayerStat>('get', path);
+        return this.makeRequest<PlayerStat[]>('get', path);
     }
 
     async getGoalieStats(gameId: string | number): Promise<GoalieStatList> {
