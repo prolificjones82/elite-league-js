@@ -1,6 +1,6 @@
 import { GameStatus, League } from '../Enums/index.js';
 import { ApiDateTime } from './Dates.js';
-import { Result } from './Game.js';
+import { GameTimeAlias, Result } from './Game.js';
 import { Team } from './Team.js';
 
 export type Schedule = {
@@ -23,7 +23,7 @@ export type ScheduleGame = {
     overtimeCount: number | null;
     results: Result;
     actual_time_name: string;
-    actual_time_alias: string;
+    actual_time_alias: GameTimeAlias;
     last_event_time: number;
     arena: string;
 };

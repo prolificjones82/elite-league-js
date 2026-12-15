@@ -1,5 +1,14 @@
 import { ApiDate } from './Dates.js';
 
+/**
+ * A skater's position: forward (`FW`), centre (`CE`), left or right wing (`LW`, `RW`), defence
+ * (`DE`), left or right defence (`LD`, `RD`). The docs also list `FO` (forward).
+ */
+export type SkaterPosition = 'FW' | 'CE' | 'LW' | 'RW' | 'DE' | 'LD' | 'RD' | 'FO';
+
+/** A player's position: `GK` for a goalkeeper, or a skater position. */
+export type PlayerPosition = 'GK' | SkaterPosition;
+
 /** The player fields shared by skaters and goalkeepers in a match's player stats. */
 export type PlayerDetails = {
     id: number;
@@ -8,7 +17,8 @@ export type PlayerDetails = {
     surname: string;
     birthdate: ApiDate;
     active: boolean;
-    stick: string;
+    /** `null` when not recorded. */
+    stick: string | null;
     weight: number;
     height: number;
     jersey: number;
@@ -72,8 +82,7 @@ export type GoalkeeperStatistics = {
 };
 
 export type SkaterStat = PlayerDetails & {
-    /** Centre, defence, forward. The docs also list FO (forward). */
-    position: 'CE' | 'DE' | 'FW' | 'FO';
+    position: SkaterPosition;
     statistics: SkaterStatistics;
 };
 

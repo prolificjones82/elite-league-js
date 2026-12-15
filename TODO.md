@@ -84,16 +84,18 @@ live API.
 The docs list these values. Add them as string literal types, or enums if a display mapping is
 wanted. A new enum becomes a public runtime export.
 
-- [ ] Game time (`actual_time_alias` / `actualTimeAlias`): `0`, `1`, `10`, `2`, `20`, `3`, `30`,
+- [x] Game time (`actual_time_alias` / `actualTimeAlias`): `0`, `1`, `10`, `2`, `20`, `3`, `30`,
       `P` (overtime), `N` (shootout), `K` (end), `KP` (end after overtime), `KN` (end after
-      shootout), `NE` (unfinished).
-- [ ] Goal strength (`balance`): `EQ`, `PP1`, `PP2`, `SH1`, `SH2`, `PS` (penalty shot), `GWS`
-      (game-winning shot).
-- [ ] Player position: the docs list `GK`, `DE` and `FO`, but the live values are `GK`, `DE`,
-      `FW` and `CE`. `SkaterStat` and `GoalkeeperStat` already type these; the roster and event
-      player types still use `string`.
-- [ ] Roster code: three digits, position (1 goalkeeper, 2 defence, 3 forward), line, then side (1
-      left, 2 centre, 3 right). `101` is the starting goalkeeper, `102` the backup.
+      shootout), `NE` (unfinished). Now `GameTimeAlias`, which still accepts other values.
+- [x] Goal strength (`balance`): `EQ`, `PP1`, `PP2`, `SH1`, `SH2`, `PS` (penalty shot), `GWS`
+      (game-winning shot). Now `GoalBalance`, which still accepts other values.
+- [x] Player position: the docs list `GK`, `DE` and `FO`, but the live values are `GK`, `FW`,
+      `CE`, `LW`, `RW`, `DE`, `LD` and `RD`. Now `PlayerPosition` and `SkaterPosition`, used by
+      `SkaterStat` and `RosterPlayer`.
+- [x] Roster code: three digits, position (1 goalkeeper, 2 defence, 3 forward), line, then side (1
+      left, 2 centre, 3 right). `101` is the starting goalkeeper, `102` the backup. Documented on
+      `RosterPlayer.roster` but not typed, because the first digit doesn't always match the
+      player's position.
 
 ## Client and internals
 
@@ -111,6 +113,10 @@ wanted. A new enum becomes a public runtime export.
       they need. Also, the default `Cache-Control: no-cache` header stops any caching on the way.
 - [x] Check that `GameStatus.INTERUPTED` matches the key the API sends. The docs confirm the
       spelling `INTERUPTED`.
+
+## Packaging
+
+- [ ] Modify tsconfig and imports to remove the .js extension. This is a personal preference.
 
 ## Coverage of the API
 

@@ -1,6 +1,34 @@
 import type { PenaltyType } from '../Enums/index.js';
 import { ApiDateTime } from './Dates.js';
+import { PlayerPosition } from './Player.js';
 import { Team } from './Team.js';
+
+/**
+ * Where a game is up to: `0` before the game, `1`/`2`/`3` a period, `10`/`20`/`30` an
+ * intermission, `P` overtime, `N` shootout, `K` ended, `KP` ended after overtime, `KN` ended after
+ * shootout, `NE` unfinished. Other values can arrive.
+ */
+export type GameTimeAlias =
+    | '0'
+    | '1'
+    | '10'
+    | '2'
+    | '20'
+    | '3'
+    | '30'
+    | 'P'
+    | 'N'
+    | 'K'
+    | 'KP'
+    | 'KN'
+    | 'NE'
+    | (string & {});
+
+/**
+ * The strength a goal was scored at: `EQ` even, `PP1`/`PP2` power play, `SH1`/`SH2` short-handed,
+ * `PS` penalty shot, `GWS` game-winning shootout goal. Other values can arrive.
+ */
+export type GoalBalance = 'EQ' | 'PP1' | 'PP2' | 'SH1' | 'SH2' | 'PS' | 'GWS' | (string & {});
 
 export type Result = {
     extra_time: boolean;
@@ -25,7 +53,7 @@ export type GamePeriodScore = {
 
 export type GameInfo = {
     actualTimeName: string;
-    actualTimeAlias: string;
+    actualTimeAlias: GameTimeAlias;
     stadium: string;
     numberOfViewers: number;
     referees: {
@@ -60,9 +88,13 @@ export type RosterPlayer = {
     name: string;
     surname: string;
     jersey: number;
-    position: string;
+    position: PlayerPosition;
     startingSix: boolean;
-    /** Roster code, e.g. "101" for the starting goalkeeper. */
+    /**
+     * Roster code: position group (1 goalkeeper, 2 defence, 3 forward), line, then place in the
+     * line. `101` is the starting goalkeeper and `102` the backup. The group doesn't always match
+     * `position`.
+     */
     roster: string;
 };
 
@@ -118,7 +150,7 @@ export type GoalEvent = {
         /** UK local time, e.g. "2025-09-17 19:46:59". */
         realTime: ApiDateTime;
         scoreboardTime: number;
-        balance: string;
+        balance: GoalBalance;
         ea: boolean;
         en: boolean;
         shooting: boolean;

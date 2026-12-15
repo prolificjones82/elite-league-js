@@ -29,7 +29,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   in a match's player stats have a different `statistics` object. Check `position === 'GK'`
   before reading `statistics`. The new `PlayerDetails`, `SkaterStatistics` and
   `GoalkeeperStatistics` types hold the shared fields, and `GoalieStat` reuses
-  `GoalkeeperStatistics`.
+  `GoalkeeperStatistics`. A player's `stick` can be `null`.
+- **Breaking (types):** positions, game time and goal strength have their own types. A
+  `PlayerPosition` is `'GK'` or a `SkaterPosition` (`FW`, `CE`, `LW`, `RW`, `DE`, `LD`, `RD`,
+  `FO`), and `RosterPlayer.position` uses it. `actual_time_alias` and `actualTimeAlias` are
+  `GameTimeAlias`, and a goal's `balance` is `GoalBalance`. Both list the documented values and
+  still accept any string.
 - **Breaking (types):** the match event types match the live payloads. Each event's `type` is
   the string the API sends (`'goal'`, `'penalty'` and so on), so checking `type` narrows
   `data`. New `TimeoutEvent`, `VideoReviewEvent` and `PenaltyShotEvent` types, plus
