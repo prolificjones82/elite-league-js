@@ -1,4 +1,4 @@
-import type { PeriodEvent, ShootoutEvent } from '../Response/index.js';
+import type { PeriodEvent, ShootoutEvent } from '../Response';
 
 /**
  * Display text for a match event, keyed by the `type` the API sends:

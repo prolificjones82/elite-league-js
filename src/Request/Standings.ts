@@ -1,6 +1,6 @@
-import { Client, type RequestOptions } from '../Client/index.js';
-import { League } from '../Enums/index.js';
-import { Standings } from '../Response/index.js';
+import { Client, type RequestOptions } from '../Client';
+import { League } from '../Enums';
+import { Standings } from '../Response';
 
 export class StandingsRequest extends Client {
     async getStandings(

@@ -1,7 +1,7 @@
-import type { PenaltyType } from '../Enums/index.js';
-import { ApiDateTime } from './Dates.js';
-import { PlayerPosition } from './Player.js';
-import { Team } from './Team.js';
+import type { PenaltyType } from '../Enums';
+import { ApiDateTime } from './Dates';
+import { PlayerPosition } from './Player';
+import { Team } from './Team';
 
 /**
  * Where a game is up to: `0` before the game, `1`/`2`/`3` a period, `10`/`20`/`30` an

@@ -1,7 +1,7 @@
-import { GameStatus, League } from '../Enums/index.js';
-import { ApiDateTime } from './Dates.js';
-import { GameTimeAlias, Result } from './Game.js';
-import { Team } from './Team.js';
+import { GameStatus, League } from '../Enums';
+import { ApiDateTime } from './Dates';
+import { GameTimeAlias, Result } from './Game';
+import { Team } from './Team';
 
 export type Schedule = {
     matches: ScheduleGame[];

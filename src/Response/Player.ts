@@ -1,4 +1,4 @@
-import { ApiDate } from './Dates.js';
+import { ApiDate } from './Dates';
 
 /**
  * A skater's position: forward (`FW`), centre (`CE`), left or right wing (`LW`, `RW`), defence

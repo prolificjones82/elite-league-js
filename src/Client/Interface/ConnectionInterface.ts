@@ -1,4 +1,4 @@
-import type { RequestOptions } from '../RequestOptions.js';
+import type { RequestOptions } from '../RequestOptions';
 
 export interface ConnectionInterface {
     /**

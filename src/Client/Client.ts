@@ -1,7 +1,7 @@
-import { BASE_URL, CONTENT_TYPE } from '../Constants.js';
-import { ConnectionInterface } from './Interface/ConnectionInterface.js';
-import { NotModifiedError } from './NotModifiedError.js';
-import type { RequestOptions } from './RequestOptions.js';
+import { BASE_URL, CONTENT_TYPE } from '../Constants';
+import { ConnectionInterface } from './Interface/ConnectionInterface';
+import { NotModifiedError } from './NotModifiedError';
+import type { RequestOptions } from './RequestOptions';
 
 export abstract class Client implements ConnectionInterface {
     private headers: HeadersInit;

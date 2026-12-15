@@ -116,7 +116,7 @@ wanted. A new enum becomes a public runtime export.
 
 ## Packaging
 
-- [ ] Modify tsconfig and imports to remove the .js extension. This is a personal preference.
+- [x] Modify tsconfig and imports to remove the .js extension. This is a personal preference.
 
 ## Coverage of the API
 

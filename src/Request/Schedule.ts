@@ -1,6 +1,6 @@
-import { Client, type RequestOptions } from '../Client/index.js';
-import { GameStatus, League } from '../Enums/index.js';
-import { Schedule } from '../Response/index.js';
+import { Client, type RequestOptions } from '../Client';
+import { GameStatus, League } from '../Enums';
+import { Schedule } from '../Response';
 
 /**
  * The API sends status as an enum key (e.g. "AFTER_MATCH"). Swap it for the

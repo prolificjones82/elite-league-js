@@ -1,8 +1,8 @@
 {
     "compilerOptions": {
         "target": "ES2022",
-        "module": "NodeNext",
-        "moduleResolution": "NodeNext",
+        "module": "ESNext",
+        "moduleResolution": "Bundler",
         "rootDir": "src",
         "outDir": "dist",
         "declaration": true,
@@ -10,5 +10,8 @@
         "noEmitOnError": true,
         "skipLibCheck": true
     },
-    "include": ["src/**/*.ts"]
+    "include": ["src/**/*.ts"],
+    "tsc-alias": {
+        "resolveFullPaths": true
+    }
 }

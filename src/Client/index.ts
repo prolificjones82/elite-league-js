@@ -1,3 +1,3 @@
-export * from './Client.js';
-export * from './NotModifiedError.js';
-export type * from './RequestOptions.js';
+export * from './Client';
+export * from './NotModifiedError';
+export type * from './RequestOptions';
