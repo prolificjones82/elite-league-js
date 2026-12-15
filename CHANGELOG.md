@@ -38,6 +38,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   gives an event's display text. It adds `timeout`, `videoReview`, `penaltyShootout` ('Penalty
   Shot') and `shootout`, and removes `GOAL_EVENT`, `PENALTY_EVENT`, `GOALKEEPER_CHANGE_EVENT`
   and `SHOOTOUT_EVENT`.
+- **Breaking:** `PenaltyType` is keyed by the penalty codes the API sends (`SLASH`, `HI-ST`,
+  `DELAY-THR` and so on) instead of `*_TYPE` names that matched no code. Its values are the
+  IIHF/IOC penalty names. `PenaltyEvent`'s `codename` lists the known codes but accepts any
+  string, so check `codename in PenaltyType` before looking up a name.
 
 - **Breaking (types):** `ScheduleGame` now matches the data the API sends. `start_date` is a
   `string` (e.g. `"2025-09-17 19:30:00"`, local time with no time zone) instead of `Date`,

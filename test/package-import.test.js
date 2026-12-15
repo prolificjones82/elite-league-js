@@ -45,3 +45,46 @@ test('EventType is keyed by the event types the API sends', async () => {
     assert.equal(EventType['goal'], 'Goal');
     assert.equal(EventType['penaltyShootout'], 'Penalty Shot');
 });
+
+test('PenaltyType is keyed by the penalty codes the API sends', async () => {
+    const { PenaltyType } = await import('@prolificjones82/elite-league-js');
+
+    // Codes seen in 60 matches of the 2025 season
+    const codes = [
+        'ABUSE',
+        'BOARD',
+        'CHE-H',
+        'CROSS',
+        'DELAY-CHA',
+        'DELAY-EQ',
+        'DELAY-FO',
+        'DELAY-FR',
+        'DELAY-LUP',
+        'DELAY-THR',
+        'DG-SHO',
+        'DIVE',
+        'ELBOW',
+        'FIGHT',
+        'FIGHT-AGR',
+        'FIGHT-INST',
+        'FIGHT-JER',
+        'FIGHT-SEC',
+        'GK-INT',
+        'HI-ST',
+        'HO-ST',
+        'HOLD',
+        'HOOK',
+        'INTRF',
+        'KNEE',
+        'PS-INT',
+        'ROUGH',
+        'SLASH',
+        'TOO-M',
+        'TRIP',
+        'UNSP',
+    ];
+
+    assert.deepEqual(Object.keys(PenaltyType).sort(), codes.sort());
+    assert.equal(PenaltyType['SLASH'], 'Slashing');
+    assert.equal(PenaltyType['HI-ST'], 'High Sticking');
+});

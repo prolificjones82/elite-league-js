@@ -1,3 +1,4 @@
+import type { PenaltyType } from '../Enums/index.js';
 import { ApiDateTime } from './Dates.js';
 import { Team } from './Team.js';
 
@@ -152,8 +153,11 @@ export type PenaltyEvent = {
         shooting: boolean;
         disciplined_functionary: boolean;
         disciplined_bm: boolean;
-        /** The API's penalty code, e.g. "SLASH" or "DELAY-THR". */
-        codename: string;
+        /**
+         * The penalty code, e.g. "SLASH". Codes not in `PenaltyType` can still arrive, so check
+         * `codename in PenaltyType` before looking up its name.
+         */
+        codename: keyof typeof PenaltyType | (string & {});
     };
 };
 

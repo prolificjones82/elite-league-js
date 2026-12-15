@@ -64,13 +64,16 @@ live API.
       ones. Events keep the raw `type`, because narrowing depends on it, so this must not rewrite
       `type` the way `ScheduleRequest` rewrites `status`. Offer display text as a lookup instead
       (`EventType[e.type]`). Changing it is a breaking change to a public enum.
-- [ ] Fix `PenaltyType`. The API sends codes such as `BOARD` and `DELAY-THR`, not `BOARD_TYPE`,
+- [x] Fix `PenaltyType`. The API sends codes such as `BOARD` and `DELAY-THR`, not `BOARD_TYPE`,
       so no key matches. The docs don't list penalty codes. These came from 60 matches in the
       2025 season: `ABUSE`, `BOARD`, `CHE-H`, `CROSS`, `DELAY-CHA`, `DELAY-EQ`, `DELAY-FO`,
       `DELAY-FR`, `DELAY-LUP`, `DELAY-THR`, `DG-SHO`, `DIVE`, `ELBOW`, `FIGHT`, `FIGHT-AGR`,
       `FIGHT-INST`, `FIGHT-JER`, `FIGHT-SEC`, `GK-INT`, `HI-ST`, `HO-ST`, `HOLD`, `HOOK`,
       `INTRF`, `KNEE`, `PS-INT`, `ROUGH`, `SLASH`, `TOO-M`, `TRIP`, `UNSP`. Expect more in other
       matches, so unknown codes must still work. Also a breaking change.
+- [ ] Ask the data provider (lukas.peroutka@esports.cz, from the API docs) for the full penalty
+      code list with names. The `DELAY-*` and `FIGHT-*` variants, `DG-SHO` and `PS-INT` aren't in
+      any published IIHF or IOC list, so `PenaltyType` gives them their family name for now.
 - [ ] Add mocked tests (URL, method, headers) and live tests for each method.
 - [ ] Export `GameInfoRequest` from `src/index.ts`, update the export list in
       `test/package-import.test.js`, and document it in the README. Include an example of
