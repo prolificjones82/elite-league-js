@@ -7,62 +7,55 @@ export interface Player {
     position: string;
 }
 
-export interface PlayerStat extends Player {
+/** The player fields shared by skaters and goalkeepers in a match's player stats. */
+export type PlayerDetails = {
     id: number;
+    name: string;
     firstname: string;
+    surname: string;
     birthdate: ApiDate;
     active: boolean;
     stick: string;
     weight: number;
     height: number;
+    jersey: number;
     birthCountry: string;
     nationality: string;
     nationalityShort: string;
-    statistics: {
-        teamShortcut: string;
-        games: number;
-        goals: PlayerStatPoint;
-        assists: PlayerStatPoint;
-        points: PlayerStatPoint;
-        penaltyMinutes: number;
-        positive: number;
-        negative: number;
-        pointsPerGame: number;
-        shotEfficiency: number;
-        penaltyMinutesPerGame: number;
-        ppGoals: number;
-        shGoals: number;
-        gwGoals: number;
-        shotsAttempts: number;
-        shotsOnGoal: PlayerStatPoint;
-        shotsMissed: number;
-        shotsBlocked: number;
-        blockedShotsByPlayer: number;
-        faceoffsWin: number;
-        faceoffsLosses: number;
-        faceoffsCount: number;
-        timeonice: number;
-        timeoniceEQ: number;
-        timeonicePP: number;
-        timeoniceSH: number;
-        hits: number;
-    };
-}
-
-export type PlayerStatPoint = {
-    home: number;
-    away: number;
 };
 
-export type GoalieStat = {
-    playerId: number;
-    name: string;
-    surname: string;
-    jersey: number;
-    birthdate: ApiDate;
-    teamId: number;
-    teamName: string;
+export type SkaterStatistics = {
     teamShortcut: string;
+    games: number;
+    goals: PlayerStatPoint;
+    assists: PlayerStatPoint;
+    points: PlayerStatPoint;
+    penaltyMinutes: number;
+    positive: number;
+    negative: number;
+    pointsPerGame: number;
+    shotEfficiency: number;
+    penaltyMinutesPerGame: number;
+    ppGoals: number;
+    shGoals: number;
+    gwGoals: number;
+    shotsAttempts: number;
+    shotsOnGoal: PlayerStatPoint;
+    shotsMissed: number;
+    shotsBlocked: number;
+    blockedShotsByPlayer: number;
+    faceoffsWin: number;
+    faceoffsLosses: number;
+    faceoffsCount: number;
+    timeonice: number;
+    timeoniceEQ: number;
+    timeonicePP: number;
+    timeoniceSH: number;
+    hits: number;
+};
+
+export type GoalkeeperStatistics = {
+    teamId: number;
     matches: number;
     wonMatches: number;
     lostMatches: number;
@@ -83,4 +76,33 @@ export type GoalieStat = {
     milestoneGames: number;
     milestoneShutouts: number;
     milestoneWins: number;
+};
+
+export type SkaterStat = PlayerDetails & {
+    /** Centre, defence, forward. The docs also list FO (forward). */
+    position: 'CE' | 'DE' | 'FW' | 'FO';
+    statistics: SkaterStatistics;
+};
+
+export type GoalkeeperStat = PlayerDetails & {
+    position: 'GK';
+    statistics: GoalkeeperStatistics;
+};
+
+/** A player in a match's player stats. Check `position === 'GK'` to tell which `statistics` it has. */
+export type PlayerStat = SkaterStat | GoalkeeperStat;
+
+export type PlayerStatPoint = {
+    home: number;
+    away: number;
+};
+
+export type GoalieStat = GoalkeeperStatistics & {
+    playerId: number;
+    name: string;
+    surname: string;
+    jersey: number;
+    birthdate: ApiDate;
+    teamName: string;
+    teamShortcut: string;
 };

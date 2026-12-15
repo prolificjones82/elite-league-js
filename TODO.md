@@ -51,9 +51,10 @@ live API.
           inherited a `position` from `Player` that the payload doesn't have.
     - [x] `birthdate`, `realTime` and similar fields are strings, not `Date`. They are now
           `ApiDate` and `ApiDateTime`, and `toDate()` turns them into a `Date`.
-    - [ ] In `team-stats/{team}.json`, goalkeepers have a different `statistics` object
+    - [x] In `team-stats/{team}.json`, goalkeepers have a different `statistics` object
           (`teamId`, `matches`, `saves`, `savesPercent` and the other `GoalieStat` fields), so
-          `PlayerStat` only fits skaters.
+          `PlayerStat` only fits skaters. `PlayerStat` is now `SkaterStat | GoalkeeperStat`,
+          told apart by `position`.
     - [ ] Check the goalkeeper change and penalty event fields. The docs cut both examples off,
           so only the live payload can tell (`player` and `outgoingGoalkeeper` can be `null`).
 - [ ] Fix `EventType`. The API sends `goal`, `penalty`, `goalkeeperChange` and `timeout`. The
@@ -77,7 +78,9 @@ wanted. A new enum becomes a public runtime export.
       shootout), `NE` (unfinished).
 - [ ] Goal strength (`balance`): `EQ`, `PP1`, `PP2`, `SH1`, `SH2`, `PS` (penalty shot), `GWS`
       (game-winning shot).
-- [ ] Player position: `GK`, `DE`, `FO`. The docs' own example uses `FW`, so check the live values.
+- [ ] Player position: the docs list `GK`, `DE` and `FO`, but the live values are `GK`, `DE`,
+      `FW` and `CE`. `SkaterStat` and `GoalkeeperStat` already type these; the roster and event
+      player types still use `string`.
 - [ ] Roster code: three digits, position (1 goalkeeper, 2 defence, 3 forward), line, then side (1
       left, 2 centre, 3 right). `101` is the starting goalkeeper, `102` the backup.
 

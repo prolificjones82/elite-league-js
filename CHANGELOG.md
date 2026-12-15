@@ -23,6 +23,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `roster` field (see the new `GameInfoResponse`, `GameRoster` and `RosterPlayer`),
   `GameEventList` keys its periods `'1'`, `'2'` and `'3'` instead of `period_one` and so on,
   `GoalieStat` no longer extends `Player`, and `GoalieStatList` is removed.
+- **Breaking (types):** `PlayerStat` is now `SkaterStat | GoalkeeperStat`, because goalkeepers
+  in a match's player stats have a different `statistics` object. Check `position === 'GK'`
+  before reading `statistics`. The new `PlayerDetails`, `SkaterStatistics` and
+  `GoalkeeperStatistics` types hold the shared fields, and `GoalieStat` reuses
+  `GoalkeeperStatistics`.
 
 - **Breaking (types):** `ScheduleGame` now matches the data the API sends. `start_date` is a
   `string` (e.g. `"2025-09-17 19:30:00"`, local time with no time zone) instead of `Date`,
