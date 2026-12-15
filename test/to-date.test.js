@@ -58,3 +58,32 @@ test('toDate rejects values that are not API dates', () => {
         assert.throws(() => toDate(value), RangeError, value);
     }
 });
+
+test('toDate reads a date and time in another time zone when given one', () => {
+    // A shot's real_date is Central European time, an hour ahead of UK time all year
+    assert.equal(
+        toDate('2025-09-17 20:50:15', { timeZone: 'Europe/Prague' }).toISOString(),
+        '2025-09-17T18:50:15.000Z',
+    );
+    assert.equal(
+        toDate('2026-01-01 17:04:59', { timeZone: 'Europe/Prague' }).toISOString(),
+        '2026-01-01T16:04:59.000Z',
+    );
+});
+
+test('toDate defaults to UK time', () => {
+    assert.equal(
+        toDate('2025-09-17 19:46:59').toISOString(),
+        toDate('2025-09-17 19:46:59', { timeZone: 'Europe/London' }).toISOString(),
+    );
+});
+
+test('toDate ignores the time zone for a date without a time', () => {
+    const date = toDate('1999-02-15', { timeZone: 'Asia/Tokyo' });
+
+    assert.deepEqual([date.getFullYear(), date.getMonth() + 1, date.getDate()], [1999, 2, 15]);
+});
+
+test('toDate rejects an unknown time zone', () => {
+    assert.throws(() => toDate('2025-09-17 19:46:59', { timeZone: 'Not/AZone' }), RangeError);
+});

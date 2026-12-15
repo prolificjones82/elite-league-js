@@ -126,11 +126,12 @@ test('every request method passes an AbortSignal to fetch', async (t) => {
     await gameInfo.getPlayerStats(4054, 96, options);
     await gameInfo.getGoalieStats(4054, options);
     await gameInfo.getTeamStats(4054, 96, options);
+    await gameInfo.getShots(4054, options);
     await stats.getTeamPlayerStats(3, 2025, 96, options);
     await stats.getTopScorers(3, 2025, options);
     await stats.getTopGoalies(3, 2025, options);
 
-    assert.equal(calls.length, 11);
+    assert.equal(calls.length, 12);
     for (const [, init] of calls) {
         assert.equal(init.signal, signal);
     }
@@ -250,6 +251,28 @@ test('a 304 without an ETag header carries the ETag that was sent', async (t) =>
         new StandingsRequest(null).getStandings(3, 2025, { ifNoneMatch: '"sent"' }),
         { name: 'NotModifiedError', etag: '"sent"' },
     );
+});
+
+test('getShots requests the selected game', async (t) => {
+    await assertRequest(
+        t,
+        new GameInfoRequest(null),
+        (request) => request.getShots(4054),
+        '/visualization/shots/4054.json',
+    );
+});
+
+test('getShots maps the API status key to its GameStatus display string', async (t) => {
+    t.mock.method(
+        globalThis,
+        'fetch',
+        async () => new Response(JSON.stringify({ match: { status: 'AFTER_MATCH', shots: [] } })),
+    );
+
+    const shots = await new GameInfoRequest(null).getShots(4054);
+
+    assert.equal(shots.match.status, GameStatus.AFTER_MATCH);
+    assert.equal(shots.match.status, 'Result');
 });
 
 test('getTeamPlayerStats requests the selected team, league, and season', async (t) => {

@@ -1,5 +1,13 @@
 import { Client, type RequestOptions } from '../Client';
-import { GameEventList, GameInfoResponse, GoalieStat, PlayerStat, TeamStat } from '../Response';
+import {
+    GameEventList,
+    GameInfoResponse,
+    GoalieStat,
+    PlayerStat,
+    ShotsResponse,
+    TeamStat,
+} from '../Response';
+import { toGameStatus } from '../Utils/gameStatus';
 
 export class GameInfoRequest extends Client {
     async getGameInfoAndRoster(
@@ -41,5 +49,15 @@ export class GameInfoRequest extends Client {
         const path = `/match-detail/team-stats/${String(gameId)}/${String(teamId)}.json`;
 
         return this.makeRequest<TeamStat>('get', path, undefined, options);
+    }
+
+    /** Every shot in the match with its location and expected goals, plus faceoff and xG summaries. */
+    async getShots(gameId: string | number, options?: RequestOptions): Promise<ShotsResponse> {
+        const path = `/visualization/shots/${String(gameId)}.json`;
+        const shots = await this.makeRequest<ShotsResponse>('get', path, undefined, options);
+
+        if (shots?.match) shots.match.status = toGameStatus(shots.match.status);
+
+        return shots;
     }
 }

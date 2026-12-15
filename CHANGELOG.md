@@ -15,6 +15,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `ApiDate` and `ApiDateTime` types for the API's date strings.
 - Every request method takes an optional `{ signal }` last argument, to cancel a request or
   give it a timeout with `AbortSignal.timeout()`. `RequestOptions` types it.
+- `GameInfoRequest.getShots()`, for a match's shots with their locations, results and expected
+  goals, plus faceoff and expected-goals summaries. Adds `ShotsResponse` and related types. Its
+  `status` is mapped to a `GameStatus` display string, as in the schedule.
+- `toDate()` takes an optional `{ timeZone }`, for a shot's `real_date`, which is Central
+  European time rather than UK time.
 - `StatsRequest`, for season stats: a team's player stats, and the league's top scorers and
   top goalies. Adds the `TopScorer` type.
 - `ifNoneMatch` and `onResponse` request options, and `NotModifiedError`. Read a response's ETag

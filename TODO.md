@@ -22,6 +22,8 @@ clubs }`), not the docs' flat team list.
 - Times: the docs say all times are UTC. On S3, `start_date` and event `realTime` are UK local
   time (games start at 19:00 in both BST and GMT).
 - Period events: the docs list `goal`, `penalty` and `goalkeeperChange`. S3 also sends `timeout`.
+- Shots: S3 sends much more than the docs show (per-shot `xG`, faceoff and expected-goals
+  summaries), and a shot's `real_date` is Central European time, not UK time.
 - Several documented feeds return 404 on S3: `league-playoffs`, `league-all-team-stats`,
   `league-team-top-scorers`, `league-team-top-goalies`, `matches/{game}/top-scorers` and
   `matches/{game}/faceoffs`.
@@ -126,7 +128,7 @@ These documented feeds work on S3 and have no request method yet. Follow the pat
 - [x] `league-team-stats/{season}/{league}/{team}.json`: season player stats for a team.
 - [x] `league-top-scorers/{season}/{league}.json`: league scoring leaders.
 - [x] `league-top-goalies/{season}/{league}.json`: league goalie leaders.
-- [ ] `visualization/shots/{game}.json`: shot locations for a match. Note the field names
+- [x] `visualization/shots/{game}.json`: shot locations for a match. Note the field names
       `match_shot_resutl_id` (sic) and `visitor_*`, and that `match.id` is a string. The docs
       don't list the shot result values.
 

@@ -1,21 +1,38 @@
 const API_DATE = /^(\d{4})-(\d{2})-(\d{2})(?: (\d{2}):(\d{2}):(\d{2}))?$/;
 
-const londonFormat = new Intl.DateTimeFormat('en-GB', {
-    timeZone: 'Europe/London',
-    hourCycle: 'h23',
-    year: 'numeric',
-    month: 'numeric',
-    day: 'numeric',
-    hour: 'numeric',
-    minute: 'numeric',
-    second: 'numeric',
-});
+export type ToDateOptions = {
+    /** The IANA time zone a date and time is in. Defaults to `'Europe/London'`. */
+    timeZone?: string;
+};
 
-/** How far London's clocks are ahead of UTC at the given moment, in milliseconds. */
-function londonOffset(utcMs: number): number {
+const formats = new Map<string, Intl.DateTimeFormat>();
+
+/** A formatter for the time zone, made once. Throws a `RangeError` for an unknown time zone. */
+function formatFor(timeZone: string): Intl.DateTimeFormat {
+    let format = formats.get(timeZone);
+
+    if (!format) {
+        format = new Intl.DateTimeFormat('en-GB', {
+            timeZone,
+            hourCycle: 'h23',
+            year: 'numeric',
+            month: 'numeric',
+            day: 'numeric',
+            hour: 'numeric',
+            minute: 'numeric',
+            second: 'numeric',
+        });
+        formats.set(timeZone, format);
+    }
+
+    return format;
+}
+
+/** How far the time zone's clocks are ahead of UTC at the given moment, in milliseconds. */
+function zoneOffset(timeZone: string, utcMs: number): number {
     const parts: Record<string, number> = {};
 
-    for (const { type, value } of londonFormat.formatToParts(utcMs)) {
+    for (const { type, value } of formatFor(timeZone).formatToParts(utcMs)) {
         parts[type] = Number(value);
     }
 
@@ -35,14 +52,16 @@ function londonOffset(utcMs: number): number {
  * Turn an API date (`ApiDate`) or date and time (`ApiDateTime`) into a `Date`.
  *
  * - A date and time ("2025-09-17 19:46:59") is UK local time, so the result is that moment in
- *   Europe/London, whatever time zone the code runs in.
- * - A date ("1999-02-15") becomes midnight in the time zone the code runs in, so local
+ *   Europe/London, whatever time zone the code runs in. Pass `{ timeZone }` for a value in
+ *   another zone, such as a shot's `real_date` (`'Europe/Prague'`).
+ * - A date ("1999-02-15") ignores `timeZone` and becomes midnight in the time zone the code runs in, so local
  *   formatters (`toLocaleDateString()`, `Intl.DateTimeFormat` without a `timeZone`) show the
  *   same calendar day.
  *
- * Throws a `RangeError` if the value isn't in either format or isn't a real date.
+ * Throws a `RangeError` if the value isn't in either format or isn't a real date, or if the time
+ * zone is unknown.
  */
-export function toDate(value: string): Date {
+export function toDate(value: string, options?: ToDateOptions): Date {
     const match = API_DATE.exec(value);
 
     if (!match) {
@@ -70,10 +89,11 @@ export function toDate(value: string): Date {
         return new Date(year, month - 1, day);
     }
 
-    // Take off London's offset, looked up a second time at the first guess in case the
+    // Take off the zone's offset, looked up a second time at the first guess in case the
     // first lookup was on the other side of a clock change
+    const timeZone = options?.timeZone ?? 'Europe/London';
     const wallClock = fields.getTime();
-    const firstGuess = wallClock - londonOffset(wallClock);
+    const firstGuess = wallClock - zoneOffset(timeZone, wallClock);
 
-    return new Date(wallClock - londonOffset(firstGuess));
+    return new Date(wallClock - zoneOffset(timeZone, firstGuess));
 }

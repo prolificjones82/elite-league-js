@@ -80,6 +80,13 @@ kickOff.toLocaleString('en-GB', { timeZone: 'Europe/London' }); // '17/09/2025, 
 
 `toDate()` throws a `RangeError` for a value in any other format.
 
+One field is in a different time zone: a shot's `real_date` is Central European
+time, an hour ahead of UK time. Pass the zone to `toDate()`:
+
+```ts
+const shotTime = toDate(shot.real_date, { timeZone: 'Europe/Prague' });
+```
+
 ### Match details
 
 `GameInfoRequest` fetches the details of one match. Its methods take a match
@@ -94,6 +101,10 @@ kickOff.toLocaleString('en-GB', { timeZone: 'Europe/London' }); // '17/09/2025, 
   their statistics for the match.
 - `getGoalieStats(gameId)` returns an array of both teams' goalkeepers.
 - `getTeamStats(gameId, teamId)` returns a team's statistics for the match.
+- `getShots(gameId)` returns `{ match }`: every shot with its location, result
+  and expected goals (`xG`), plus faceoff and expected-goals summaries. A
+  shot's `match_shot_resutl_id` (the API's spelling) is `1` saved, `2` missed,
+  `3` blocked or `4` goal.
 
 Each event's `type` is the string the API sends, such as `'goal'` or
 `'penalty'`. Checking it tells TypeScript which `data` the event has, and

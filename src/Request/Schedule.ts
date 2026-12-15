@@ -1,20 +1,14 @@
 import { Client, type RequestOptions } from '../Client';
-import { GameStatus, League } from '../Enums';
+import { League } from '../Enums';
 import { Schedule } from '../Response';
+import { toGameStatus } from '../Utils/gameStatus';
 
-/**
- * The API sends status as an enum key (e.g. "AFTER_MATCH"). Swap it for the
- * GameStatus display string (e.g. "Result"). Unknown values are left as-is.
- */
+/** Swap each match's API status key for its GameStatus display string. */
 function mapGameStatuses(schedule: Schedule): Schedule {
     if (!Array.isArray(schedule?.matches)) return schedule;
 
     for (const match of schedule.matches) {
-        const key = match.status as string;
-
-        if (Object.hasOwn(GameStatus, key)) {
-            match.status = GameStatus[key as keyof typeof GameStatus];
-        }
+        match.status = toGameStatus(match.status);
     }
 
     return schedule;

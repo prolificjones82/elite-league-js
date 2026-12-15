@@ -95,6 +95,15 @@ test(
             match.results.score.final.score_home,
             'team stats goals should match the final score',
         );
+
+        const shots = await request.getShots(match.id);
+        assert.equal(shots.match.home_id, teamId, 'shots should be for the match');
+        assert.equal(shots.match.status, GameStatus.AFTER_MATCH, 'status should be mapped');
+        assert.ok(shots.match.shots.length > 0, 'shots should not be empty');
+        assert.ok(
+            shots.match.shots.every((s) => s.xG >= 0 && s.xG <= 1),
+            'each shot should have an xG between 0 and 1',
+        );
     },
 );
 
