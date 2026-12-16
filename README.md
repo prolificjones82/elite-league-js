@@ -230,6 +230,11 @@ async function getSchedule() {
 `onResponse` is called for every response, including errors. Don't read the
 response body in it.
 
+This is for Node and other servers. In a browser, `response.headers.get('ETag')` returns `null`,
+because the API doesn't let browser code read that header. A browser doesn't need it, though: it
+keeps its own copy of each feed and asks the API whether it has changed, so an unchanged feed
+isn't downloaded again.
+
 ### TypeScript
 
 The response types (`Schedule`, `ScheduleGame`, `Standings`, `StandingsTeam`

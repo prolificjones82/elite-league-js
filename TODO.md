@@ -27,7 +27,7 @@ Findings from a review of the codebase on 2026-12-16. Completed items from the e
       first (S3 allows it, but it's an extra round trip). Decide whether `Cache-Control: no-cache`
       should stay a default: it makes every cache on the way revalidate. The mocked tests assert
       the exact headers and will need updating.
-- [ ] Document that ETags don't work from a browser. S3 sends no `Access-Control-Expose-Headers`,
+- [x] Document that ETags don't work from a browser. S3 sends no `Access-Control-Expose-Headers`,
       so `response.headers.get('ETag')` in `onResponse` returns `null` there. Browsers already
       revalidate with their own HTTP cache, so this is a README note, not a code change.
 
