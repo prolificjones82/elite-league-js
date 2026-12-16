@@ -5,13 +5,13 @@ items from earlier reviews have been removed; see `CHANGELOG.md` for what change
 
 ## Documentation
 
-- [ ] Update the README for the path argument check. "The `season` and `teamId` arguments accept
+- [x] Update the README for the path argument check. "The `season` and `teamId` arguments accept
       either a string or a number" should say they must be whole numbers, and that anything else
       rejects with a `RangeError`.
-- [ ] List every error a request can reject with in the README's TypeScript section: `Error` for
+- [x] List every error a request can reject with in the README's TypeScript section: `Error` for
       HTTP and API errors, `RangeError` for an invalid argument, `NotModifiedError` for a 304, and
       the signal's reason for a cancelled request. It only mentions `Error`.
-- [ ] Add `NotModifiedError` to the README's list of what the package exports.
+- [x] Add `NotModifiedError` to the README's list of what the package exports.
 
 ## Client
 

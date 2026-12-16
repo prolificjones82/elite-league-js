@@ -20,8 +20,8 @@ npm install @prolificjones82/elite-league-js
 
 The package exports `ScheduleRequest`, `StandingsRequest`, `GameInfoRequest`
 and `StatsRequest`, the `League`, `GameStatus`, `EventType` and `PenaltyType`
-enums, the `toDate()` helper, and the TypeScript response types from its root
-entry point. League values are API IDs:
+enums, the `toDate()` helper, the `NotModifiedError` class, and the TypeScript
+types for responses and request options from its root entry point. League values are API IDs:
 
 | League        |  ID |
 | ------------- | --: |
@@ -61,7 +61,10 @@ Each match's `status` is returned as a display-friendly `GameStatus` value
 compare it with `GameStatus.AFTER_MATCH` or show it directly.
 
 The `league` argument is a league ID from the table above. The `season` and
-`teamId` arguments accept either a string or a number.
+`teamId` arguments, like every match ID, must be whole numbers, given as a
+number (`2025`) or a string of digits (`'2025'`). Anything else rejects with a
+`RangeError` before a request is sent, so an ID from user input can't change
+the request's URL.
 
 A match's `start_date` is returned as the API sends it: a string such as
 `'2025-09-17 19:30:00'`, in UK local time with no time zone. Passing it to
@@ -247,8 +250,16 @@ const { matches } = await new ScheduleRequest(null).getLeagueSchedule(3, 2025);
 const results: ScheduleGame[] = matches.filter((m) => m.status === GameStatus.AFTER_MATCH);
 ```
 
-Requests reject with an `Error` when the HTTP response is unsuccessful or the
-API returns an error response.
+### Errors
+
+A request rejects with:
+
+- an `Error` when the HTTP response is unsuccessful or the API returns an error
+  response (`Request failed: 404 Not Found` for a feed that doesn't exist)
+- a `RangeError` for an argument that isn't a whole number
+- a `NotModifiedError` when `ifNoneMatch` is set and the data hasn't changed
+- the signal's reason (a `TimeoutError` or an `AbortError`) when the request is
+  cancelled
 
 ## Development
 
