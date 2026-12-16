@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.0-rc.4] - 2026-12-16
+
 ### Security
 
 - Request methods now reject a game id, team id, year or league that isn't a whole number, with
@@ -154,7 +156,8 @@ First release, published to npm as `@prolificjones82/elite-league-js` under the 
 - The built package now loads in plain Node.js. Relative imports in the output have explicit
   `.js` extensions (`NodeNext` module resolution).
 
-[Unreleased]: https://github.com/prolificjones82/elite-league-js/compare/1.0.0-rc.3...HEAD
+[Unreleased]: https://github.com/prolificjones82/elite-league-js/compare/1.0.0-rc.4...HEAD
+[1.0.0-rc.4]: https://github.com/prolificjones82/elite-league-js/compare/1.0.0-rc.3...1.0.0-rc.4
 [1.0.0-rc.3]: https://github.com/prolificjones82/elite-league-js/compare/v1.0.0-rc.2...1.0.0-rc.3
 [1.0.0-rc.2]: https://github.com/prolificjones82/elite-league-js/compare/v1.0.0-rc.1...v1.0.0-rc.2
 [1.0.0-rc.1]: https://github.com/prolificjones82/elite-league-js/releases/tag/v1.0.0-rc.1
