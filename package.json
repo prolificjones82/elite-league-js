@@ -1,6 +1,6 @@
 {
     "name": "@prolificjones82/elite-league-js",
-    "version": "1.0.0-rc.5",
+    "version": "1.0.0-rc.6",
     "description": "Elite League API SDK in JS",
     "scripts": {
         "start": "node scripts/watch.js",

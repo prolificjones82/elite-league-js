@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.0-rc.6] - 2026-12-16
+
 ### Added
 
 - `getLeagueSchedule()` takes a `teamIds` option, to return only the matches of one or more teams.
@@ -181,7 +183,8 @@ First release, published to npm as `@prolificjones82/elite-league-js` under the 
 - The built package now loads in plain Node.js. Relative imports in the output have explicit
   `.js` extensions (`NodeNext` module resolution).
 
-[Unreleased]: https://github.com/prolificjones82/elite-league-js/compare/1.0.0-rc.5...HEAD
+[Unreleased]: https://github.com/prolificjones82/elite-league-js/compare/1.0.0-rc.6...HEAD
+[1.0.0-rc.6]: https://github.com/prolificjones82/elite-league-js/compare/1.0.0-rc.5...1.0.0-rc.6
 [1.0.0-rc.5]: https://github.com/prolificjones82/elite-league-js/compare/1.0.0-rc.4...1.0.0-rc.5
 [1.0.0-rc.4]: https://github.com/prolificjones82/elite-league-js/compare/1.0.0-rc.3...1.0.0-rc.4
 [1.0.0-rc.3]: https://github.com/prolificjones82/elite-league-js/compare/v1.0.0-rc.2...1.0.0-rc.3
