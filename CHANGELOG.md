@@ -169,5 +169,5 @@ First release, published to npm as `@prolificjones82/elite-league-js` under the 
 [1.0.0-rc.5]: https://github.com/prolificjones82/elite-league-js/compare/1.0.0-rc.4...1.0.0-rc.5
 [1.0.0-rc.4]: https://github.com/prolificjones82/elite-league-js/compare/1.0.0-rc.3...1.0.0-rc.4
 [1.0.0-rc.3]: https://github.com/prolificjones82/elite-league-js/compare/v1.0.0-rc.2...1.0.0-rc.3
-[1.0.0-rc.2]: https://github.com/prolificjones82/elite-league-js/compare/v1.0.0-rc.1...v1.0.0-rc.2
-[1.0.0-rc.1]: https://github.com/prolificjones82/elite-league-js/releases/tag/v1.0.0-rc.1
+[1.0.0-rc.2]: https://github.com/prolificjones82/elite-league-js/compare/1.0.0-rc.1...v1.0.0-rc.2
+[1.0.0-rc.1]: https://github.com/prolificjones82/elite-league-js/releases/tag/1.0.0-rc.1
