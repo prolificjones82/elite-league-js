@@ -462,6 +462,27 @@ test('setHeaders stores the headers for later requests', async (t) => {
     });
 });
 
+test('getHeaders and setHeaders return copies that do not change the client', async (t) => {
+    const calls = [];
+    t.mock.method(globalThis, 'fetch', async (...args) => {
+        calls.push(args);
+        return new Response(JSON.stringify(successResponse));
+    });
+
+    const request = new StandingsRequest(null);
+    new Headers(request.getHeaders()).set('x-from-get', '1');
+    request.getHeaders().set('x-from-get', '1');
+    request.setHeaders({ 'X-Api-Client': 'test' }).set('x-from-set', '1');
+    await request.getStandings(3, 2025);
+
+    assert.deepEqual(Object.fromEntries(new Headers(calls[0][1].headers)), {
+        'cache-control': 'no-cache',
+        'content-type': 'application/json',
+        'x-api-client': 'test',
+    });
+    assert.equal(request.getHeaders().get('x-api-client'), 'test');
+});
+
 // Every request method, with an argument list builder that puts `bad` in one named position
 const pathArguments = [
     ['getLeagueSchedule', ScheduleRequest, ['league', 'year'], (a) => [a.league, a.year]],

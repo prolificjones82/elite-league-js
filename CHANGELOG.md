@@ -14,6 +14,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   could change the request path and, because the API is a path-style S3 URL, fetch a file from
   another bucket.
 
+### Changed
+
+- **Breaking:** `makeRequest` and `mergeHeaders` are now `protected`, so TypeScript code can only
+  call them from a request class. Use the request methods instead.
+- `getHeaders()` and `setHeaders()` now return a copy of the client's headers as a `Headers`
+  object, so changing the result no longer changes the headers sent with later requests. Use
+  `setHeaders()` to change them.
+
 ### Added
 
 - Declaration maps and the TypeScript source are now in the package, so Go to Definition in an
