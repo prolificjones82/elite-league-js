@@ -112,14 +112,16 @@ for (const match of matches) {
 
 #### `getTeamSchedule(league, season, teamId, options?)`
 
-One team's matches in one competition, from the API's file for that team.
+One team's matches in one competition: the same as
+`getLeagueSchedule(league, season, { teamIds: [teamId] })`.
 
 - Returns: `Promise<Schedule>`
-- Fetches: `/league-team-matches/{season}/{league}/{teamId}.json`
+- Fetches: `/league-matches/{season}/{league}.json`, keeping the team's matches
 
-The team files can hold stale entries: the 2025 playoffs file for team 96 lists the third place
-playoff twice, once as an unplayed fixture on the wrong date. `getLeagueSchedule()` with
-`teamIds` reads the league's own file instead and doesn't have that problem.
+The API also has a file per team (`/league-team-matches/{season}/{league}/{teamId}.json`), but it
+can hold stale entries: the 2025 playoffs file for team 96 lists the third place playoff twice,
+once as an unplayed fixture on the wrong date. So this method reads the competition's file
+instead.
 
 ### `StandingsRequest`
 

@@ -41,12 +41,12 @@ test('getLeagueSchedule requests the selected league and season', async (t) => {
     );
 });
 
-test('getTeamSchedule requests the selected team, league, and season', async (t) => {
+test('getTeamSchedule requests the league file for the selected league and season', async (t) => {
     await assertRequest(
         t,
         new ScheduleRequest(null),
         (request) => request.getTeamSchedule(4, '2024', '17'),
-        '/league-team-matches/2024/4/17.json',
+        '/league-matches/2024/4.json',
     );
 });
 
@@ -373,7 +373,12 @@ function mockScheduleResponse(t, statuses) {
         async () =>
             new Response(
                 JSON.stringify({
-                    matches: statuses.map((status, id) => ({ id, status })),
+                    matches: statuses.map((status, id) => ({
+                        id,
+                        status,
+                        home: { id: 96 },
+                        guest: { id: 97 },
+                    })),
                 }),
             ),
     );

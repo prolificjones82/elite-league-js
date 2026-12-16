@@ -63,15 +63,20 @@ export class ScheduleRequest extends Client {
         return schedule;
     }
 
+    /**
+     * One team's matches in a competition's season. Reads the competition's file and keeps the
+     * team's matches, as `getLeagueSchedule(league, year, { teamIds: [team] })` does: the API's
+     * own team files can hold stale entries.
+     */
     async getTeamSchedule(
         league: League,
         year: number | string,
         team: string | number,
         options?: RequestOptions,
     ): Promise<Schedule> {
-        const path = `/league-team-matches/${pathSegment('year', year)}/${pathSegment('league', league)}/${pathSegment('team', team)}.json`;
+        pathSegment('team', team);
 
-        return mapGameStatuses(await this.makeRequest<Schedule>('get', path, undefined, options));
+        return this.getLeagueSchedule(league, year, { ...options, teamIds: [team] });
     }
 
     /**

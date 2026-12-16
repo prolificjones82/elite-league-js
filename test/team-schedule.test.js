@@ -81,6 +81,19 @@ test('teamIds accepts several teams, digit strings and a single id', async (t) =
     );
 });
 
+test("getTeamSchedule returns the team's matches from the league file", async (t) => {
+    const urls = mockFiles(t, { '/league-matches/2025/3.json': leagueFile });
+
+    const { matches } = await new ScheduleRequest().getTeamSchedule(League.EIHL, 2025, '96');
+
+    assert.deepEqual(urls, [`${baseUrl}/league-matches/2025/3.json`]);
+    assert.deepEqual(
+        matches.map((m) => m.id),
+        [1, 3],
+    );
+    assert.equal(matches[0].status, 'Result');
+});
+
 test('invalid teamIds reject with a RangeError before any request', async (t) => {
     const urls = mockFiles(t, {});
     const request = new ScheduleRequest();

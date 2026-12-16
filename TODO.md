@@ -9,7 +9,7 @@ from earlier reviews have been removed; see `CHANGELOG.md` for what changed.
       and is distributed (such as a club website's JavaScript) to be released under the GPL too.
       That can put off the single-club sites the team schedules are meant for. MIT, or LGPL to
       keep changes to the SDK itself open, are common for SDKs.
-- [ ] Decide what to do with `getTeamSchedule()`. The API's team files can hold stale entries
+- [x] Decide what to do with `getTeamSchedule()`. The API's team files can hold stale entries
       (the 2025 playoffs file for team 96 lists the third place playoff twice), which
       `getLeagueSchedule(..., { teamIds })` avoids. Options: keep it with the warning in
       `docs/API.md`, make it filter the league file instead, or deprecate it.

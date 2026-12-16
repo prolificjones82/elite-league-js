@@ -28,6 +28,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **The licence is now MIT** (was GPL-3.0-or-later), so the SDK can be used in any project,
   including closed-source websites, as long as the copyright notice is kept. Versions published
   before `1.0.0-rc.6` keep their GPL licence.
+- `getTeamSchedule()` reads the competition's schedule and keeps the team's matches, instead of
+  the API's file for the team, which can hold stale entries (the 2025 playoffs file for team 96
+  lists the third place playoff twice). It takes the same arguments and returns the same shape.
 - **Breaking:** requires Node.js 22.12 or later, the first Node 22 release that can `require()`
   an ES module without a flag.
 
