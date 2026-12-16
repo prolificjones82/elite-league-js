@@ -64,3 +64,18 @@ export function nextVersions(version) {
 export function distTagFor(version) {
     return parseVersion(version).preid ?? 'latest';
 }
+
+/**
+ * Whether releasing `version` should also move the `latest` dist-tag to it. True for a
+ * prerelease while no stable version has been published, so a plain `npm install` gets the
+ * newest prerelease instead of the first one ever published. Once a stable version is out,
+ * prereleases stay under their own tag.
+ * @param {string} version
+ * @param {string[]} published versions already on npm (may include ones parseVersion rejects)
+ * @returns {boolean}
+ */
+export function movesLatest(version, published) {
+    if (parseVersion(version).preid === null) return false;
+
+    return !published.some((v) => /^\d+\.\d+\.\d+$/.test(v));
+}

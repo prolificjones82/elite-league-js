@@ -10,13 +10,14 @@
  *   2. Run the type check, format check, tests (which build) and package lint.
  *   3. Ask which version to release (the current one is only offered if it isn't on npm yet).
  *   4. Commit the bump and tag it X.Y.Z, with no `v` (`npm version`), or tag the current version.
- *   5. `npm publish`, under the prerelease id as dist-tag (e.g. `alpha`) or `latest`.
+ *   5. `npm publish`, under the prerelease id as dist-tag (e.g. `alpha`) or `latest`. Until
+ *      the first stable version is published, a prerelease also moves `latest`.
  *   6. Push the commit and tag to origin.
  */
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { createInterface } from 'node:readline';
-import { distTagFor, nextVersions, parseVersion } from './release-version.js';
+import { distTagFor, movesLatest, nextVersions, parseVersion } from './release-version.js';
 
 const RELEASE_BRANCH = 'main';
 const dryRun = process.argv.includes('--dry-run');
@@ -135,11 +136,15 @@ async function chooseVersion(current, published) {
         }
 
         const distTag = distTagFor(version);
+        const moveLatest = movesLatest(version, published);
+        const alsoLatest = moveLatest
+            ? ' (and move "latest", as there\'s no stable release yet)'
+            : '';
         const confirm = await ask(
-            `\nRelease ${version} under the "${distTag}" tag${dryRun ? ' (dry run)' : ''}? [y/N] `,
+            `\nRelease ${version} under the "${distTag}" tag${alsoLatest}${dryRun ? ' (dry run)' : ''}? [y/N] `,
         );
 
-        return confirm.trim().toLowerCase() === 'y' ? { version, distTag } : null;
+        return confirm.trim().toLowerCase() === 'y' ? { version, distTag, moveLatest } : null;
     } finally {
         rl.close();
     }
@@ -163,12 +168,13 @@ async function main() {
         return;
     }
 
-    const { version, distTag } = release;
+    const { version, distTag, moveLatest } = release;
+    const latestCommand = ['dist-tag', 'add', `${name}@${version}`, 'latest'];
     const tag = version;
 
     if (dryRun) {
         console.log(
-            `\nDry run: would ${version === current ? `tag ${tag}` : `bump to ${version} and tag ${tag}`}, publish under "${distTag}" and push.`,
+            `\nDry run: would ${version === current ? `tag ${tag}` : `bump to ${version} and tag ${tag}`}, publish under "${distTag}"${moveLatest ? ', move "latest"' : ''} and push.`,
         );
         run('npm', ['publish', '--dry-run', '--tag', distTag]);
         return;
@@ -192,9 +198,23 @@ async function main() {
         throw error;
     }
 
+    let latestMoved = false;
+    if (moveLatest) {
+        // Published already, so a failure here only warns: the tag can be moved by hand
+        try {
+            run('npm', latestCommand);
+            latestMoved = true;
+        } catch (error) {
+            console.warn(`\nWarning: ${error.message} Move "latest" by hand with:`);
+            console.warn(`  npm ${latestCommand.join(' ')}`);
+        }
+    }
+
     run('git', ['push', '--follow-tags', 'origin', RELEASE_BRANCH]);
 
-    console.log(`\nReleased ${name}@${version} under the "${distTag}" tag.`);
+    console.log(
+        `\nReleased ${name}@${version} under the "${distTag}" tag${latestMoved ? ' and "latest"' : ''}.`,
+    );
 }
 
 main().catch((error) => {

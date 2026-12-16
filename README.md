@@ -277,6 +277,9 @@ The release script must be run from an up-to-date, clean `main` branch while log
 (`npm login`). It runs the type check, format check, tests and package lint, then asks which
 version to release, offering the next prerelease or stable version (and the current version if
 it isn't on npm yet). It then commits and tags the bump (`X.Y.Z`, with no `v`), publishes to npm (prereleases
-under their id, e.g. `rc`, stable versions under `latest`) and pushes the commit and tag.
+under their id, e.g. `rc`, stable versions under `latest`) and pushes the commit and tag. Until
+the first stable version is published, a prerelease also moves `latest`, so a plain
+`npm install` gets the newest prerelease. Moving it is a separate npm command, so it may ask for
+your second factor again.
 
 See [CHANGELOG.md](CHANGELOG.md) for release notes.
