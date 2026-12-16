@@ -35,7 +35,7 @@ import { League, ScheduleRequest, StandingsRequest } from '@prolificjones82/elit
 const league = League.EIHL; // or 3
 const season = 2026;
 
-const scheduleRequest = new ScheduleRequest(null);
+const scheduleRequest = new ScheduleRequest();
 const schedule = await scheduleRequest.getLeagueSchedule(league, season);
 console.log(schedule.matches);
 
@@ -43,7 +43,7 @@ const teamId = schedule.matches[0].home.id;
 const teamSchedule = await scheduleRequest.getTeamSchedule(league, season, teamId);
 console.log(teamSchedule.matches);
 
-const standingsRequest = new StandingsRequest(null);
+const standingsRequest = new StandingsRequest();
 const standings = await standingsRequest.getStandings(league, season);
 console.log(standings);
 ```
@@ -116,7 +116,7 @@ Each event's `type` is the string the API sends, such as `'goal'` or
 ```ts
 import { EventType, GameInfoRequest, PenaltyType } from '@prolificjones82/elite-league-js';
 
-const gameInfoRequest = new GameInfoRequest(null);
+const gameInfoRequest = new GameInfoRequest();
 const events = await gameInfoRequest.getGameEvents(4054);
 
 for (const event of events['1']) {
@@ -155,7 +155,7 @@ for (const player of players) {
 
 Requests send no headers of their own. They ask the browser to check with the API for a newer
 copy each time (fetch's `cache: 'no-cache'`), so a browser never shows a feed it cached earlier.
-Pass an object of headers to the constructor to send with every request, or `null` for none:
+Pass an object of headers to the constructor to send with every request:
 
 ```js
 const scheduleRequest = new ScheduleRequest({ Accept: 'application/json' });
@@ -178,7 +178,7 @@ send a CORS preflight first.
 ```js
 import { StatsRequest } from '@prolificjones82/elite-league-js';
 
-const statsRequest = new StatsRequest(null);
+const statsRequest = new StatsRequest();
 const [leader] = await statsRequest.getTopScorers(3, 2025);
 console.log(leader.surname, leader.goals, leader.assists, leader.points);
 ```
@@ -207,7 +207,7 @@ you saved:
 ```js
 import { NotModifiedError, ScheduleRequest } from '@prolificjones82/elite-league-js';
 
-const scheduleRequest = new ScheduleRequest(null);
+const scheduleRequest = new ScheduleRequest();
 let saved = null; // { etag, schedule }
 
 async function getSchedule() {
@@ -246,7 +246,7 @@ and others) can be imported by name:
 ```ts
 import { GameStatus, ScheduleRequest, type ScheduleGame } from '@prolificjones82/elite-league-js';
 
-const { matches } = await new ScheduleRequest(null).getLeagueSchedule(3, 2025);
+const { matches } = await new ScheduleRequest().getLeagueSchedule(3, 2025);
 const results: ScheduleGame[] = matches.filter((m) => m.status === GameStatus.AFTER_MATCH);
 ```
 

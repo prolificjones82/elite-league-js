@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- The request classes' `headers` argument is optional: `new ScheduleRequest()` works as well as
+  `new ScheduleRequest(null)`.
+
 ## [1.0.0-rc.4] - 2026-12-16
 
 ### Security

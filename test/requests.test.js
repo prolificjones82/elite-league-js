@@ -459,6 +459,18 @@ test('setHeaders stores the headers for later requests', async (t) => {
     });
 });
 
+test('a request class can be made without a headers argument', async (t) => {
+    const calls = [];
+    t.mock.method(globalThis, 'fetch', async (...args) => {
+        calls.push(args);
+        return new Response(JSON.stringify(successResponse));
+    });
+
+    await new StandingsRequest().getStandings(3, 2025);
+
+    assert.deepEqual(Object.fromEntries(new Headers(calls[0][1].headers)), {});
+});
+
 test('getHeaders and setHeaders return copies that do not change the client', async (t) => {
     const calls = [];
     t.mock.method(globalThis, 'fetch', async (...args) => {

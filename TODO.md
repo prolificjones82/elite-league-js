@@ -15,7 +15,7 @@ items from earlier reviews have been removed; see `CHANGELOG.md` for what change
 
 ## Client
 
-- [ ] Make the constructor's `headers` argument optional, so `new ScheduleRequest()` works as well
+- [x] Make the constructor's `headers` argument optional, so `new ScheduleRequest()` works as well
       as `new ScheduleRequest(null)`. Not breaking.
 
 ## Package

@@ -5,7 +5,7 @@ import type { RequestOptions } from './RequestOptions';
 export abstract class Client {
     private headers: Headers;
 
-    constructor(headers: HeadersInit | null) {
+    constructor(headers?: HeadersInit | null) {
         this.headers = this.mergeHeaders(headers ?? {});
     }
 
