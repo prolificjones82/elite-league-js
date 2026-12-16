@@ -281,13 +281,23 @@ npm run release -- --dry-run   # rehearse: run every check, pick a version, npm 
 npm run release                # release for real
 ```
 
-The release script must be run from an up-to-date, clean `main` branch while logged in to npm
-(`npm login`). It runs the type check, format check, tests and package lint, then asks which
-version to release, offering the next prerelease or stable version (and the current version if
-it isn't on npm yet). It then commits and tags the bump (`X.Y.Z`, with no `v`), publishes to npm (prereleases
-under their id, e.g. `rc`, stable versions under `latest`) and pushes the commit and tag. Until
-the first stable version is published, a prerelease also moves `latest`, so a plain
-`npm install` gets the newest prerelease. Moving it is a separate npm command, so it may ask for
-your second factor again.
+The release script must be run from an up-to-date, clean `main` branch. It runs the type check,
+format check, tests and package lint, then asks which version to release, offering the next
+prerelease or stable version (and the current version if it isn't on npm yet). It then commits
+and tags the bump (`X.Y.Z`, with no `v`) and pushes the commit and tag.
+
+Pushing the tag starts the Publish workflow (`.github/workflows/publish.yml`), which runs the
+checks again and publishes to npm with
+[trusted publishing](https://docs.npmjs.com/trusted-publishers): no npm login, token or one-time
+password, and each version gets a provenance statement. Prereleases go under their id (e.g.
+`rc`), stable versions under `latest`. Until the first stable version is published, a prerelease
+also moves `latest`, so a plain `npm install` gets the newest prerelease.
+
+If a publish fails, fix the cause and re-run the workflow from the repository's Actions tab. To
+publish a tag that's already on GitHub, open Actions > Publish > Run workflow and pick the tag
+under "Use workflow from".
+
+The package's trusted publisher on npmjs.com must name this repository and the workflow file
+`publish.yml`, and allow `npm dist-tag`.
 
 See [CHANGELOG.md](CHANGELOG.md) for release notes.

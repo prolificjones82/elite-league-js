@@ -42,7 +42,7 @@ Findings from a review of the codebase on 2026-12-16. Completed items from the e
       was pushed before publishing), deleting it locally is the wrong advice.
 - [x] Consider Dependabot for GitHub Actions and npm dev dependencies. `npm audit` is clean
       today (0 vulnerabilities).
-- [ ] Consider publishing from GitHub Actions with npm trusted publishing and provenance, instead
+- [x] Consider publishing from GitHub Actions with npm trusted publishing and provenance, instead
       of from a local machine. It removes the long-lived local npm login, and the one-time
       password prompts, from releases.
 
