@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `getLeagueSchedule()` takes a `teamIds` option, to return only the matches of one or more teams.
+- `ScheduleRequest.getTeamSeasonSchedule(season, teamIds)` returns the teams' matches in every
+  competition of a season (league, Challenge Cup and playoffs), sorted by start time. A
+  competition with no schedule yet adds no matches.
+- `ScheduleOptions` and `TeamIds` types.
+- [docs/API.md](docs/API.md), a reference for every public method, option, enum and type.
 - The package can be loaded with `require()` from CommonJS, through Node's support for requiring
   ES modules. In TypeScript, this needs `"module": "nodenext"` or `"node20"`.
 

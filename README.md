@@ -61,7 +61,12 @@ console.log(standings);
 
 ### Available methods
 
-- `getLeagueSchedule(league, season)` returns a schedule with a `matches` array.
+[docs/API.md](docs/API.md) describes every method, option, enum and type in full.
+
+- `getLeagueSchedule(league, season, options?)` returns a schedule with a `matches` array.
+  `options.teamIds` keeps only the matches of one or more teams.
+- `getTeamSeasonSchedule(season, teamIds)` returns the teams' matches in every competition of
+  the season (league, Challenge Cup and playoffs), sorted by start time.
 - `getTeamSchedule(league, season, teamId)` returns a team's schedule with a
   `matches` array.
 - `getStandings(league, season)` returns an array of standings groups. Each
@@ -100,6 +105,27 @@ time, an hour ahead of UK time. Pass the zone to `toDate()`:
 ```ts
 const shotTime = toDate(shot.real_date, { timeZone: 'Europe/Prague' });
 ```
+
+### Single-team websites
+
+To show one club's fixtures and results, pass its team ID. Read it from your own configuration;
+the package doesn't read environment variables itself:
+
+```js
+const teamId = Number(process.env.ELITE_LEAGUE_DEFAULT_TEAM_ID);
+
+// One competition
+const { matches } = await scheduleRequest.getLeagueSchedule(League.EIHL, 2025, {
+    teamIds: [teamId],
+});
+
+// The whole season: league, Challenge Cup and playoffs, sorted by start time
+const season = await scheduleRequest.getTeamSeasonSchedule(2025, teamId);
+```
+
+`getTeamSeasonSchedule()` skips a competition with no schedule yet, such as the playoffs early in
+a season, and each match's `league_id` says which competition it's in. Both methods take several
+team IDs, e.g. `[96, 98]`.
 
 ### Match details
 
