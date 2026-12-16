@@ -129,11 +129,12 @@ instead.
 
 The league table.
 
+- `options.teamIds` (optional): each group keeps only these teams' rows. A row keeps its real
+  `position`, so a club site can show its place without the whole table.
 - Returns: `Promise<Standings>`, an array of groups (`StandingsGroup`). Each group has a `clubs`
   array of `StandingsTeam`, with each club's position, points, games and goals.
-- A club's `id` is its team ID, as used in schedules and the other methods, so
-  `clubs.find((club) => club.id === teamId)` finds your team's row. `partTeamId` is the team's entry in
-  that competition and season, and changes with each (Belfast Giants are `id` 91, with
+- A club's `id` is its team ID, as used in schedules and the other methods and by `teamIds`.
+  `partTeamId` is the team's entry in that competition and season, and changes with each (Belfast Giants are `id` 91, with
   `partTeamId` 515 in the 2025 league and 516 in the 2025 Challenge Cup).
 - Fetches: `/table/{season}/{league}.json`
 
@@ -194,12 +195,13 @@ Statistics for a whole season.
 
 #### `getTopScorers(league, season, options?)`
 
-- Returns: `Promise<TopScorer[]>`: the league's scorers, sorted by points. Each has a `teamId`,
-  so `scorers.filter((p) => p.teamId === teamId)` gives one team's.
+- `options.teamIds` (optional): only these teams' scorers, still sorted by points.
+- Returns: `Promise<TopScorer[]>`: the league's scorers, sorted by points. Each has a `teamId`.
 - Fetches: `/league-top-scorers/{season}/{league}.json`
 
 #### `getTopGoalies(league, season, options?)`
 
+- `options.teamIds` (optional): only these teams' goalkeepers.
 - Returns: `Promise<GoalieStat[]>`: the league's goalkeepers. Each has a `teamId`.
 - Fetches: `/league-top-goalies/{season}/{league}.json`
 
@@ -213,7 +215,9 @@ The optional last argument of every request method (`RequestOptions`):
 | `ifNoneMatch` | `string`                       | An ETag from an earlier response. If the data hasn't changed, rejects with a `NotModifiedError`.                  |
 | `onResponse`  | `(response: Response) => void` | Called with every raw response, including errors, before it's read, e.g. to read its `ETag`. Don't read the body. |
 
-`getLeagueSchedule()` also takes `teamIds` (see above). `getTeamSeasonSchedule()` takes `signal`
+`getLeagueSchedule()`, `getStandings()`, `getTopScorers()` and `getTopGoalies()` also take
+`teamIds` (`TeamOptions`): one team ID or an array of them, checked like the other IDs, so an
+invalid ID or an empty array rejects with a `RangeError` before a request is sent. `getTeamSeasonSchedule()` takes `signal`
 and `onResponse` only.
 
 ETags can't be read from a browser, because the API doesn't let browser code see that header. A
@@ -336,7 +340,7 @@ the API sends; for example dates are strings (`ApiDate`, `ApiDateTime`), not `Da
 
 | Area            | Types                                                                                                                                                                                                                   |
 | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Options         | `RequestOptions`, `ScheduleOptions`, `TeamIds`, `ToDateOptions`                                                                                                                                                         |
+| Options         | `RequestOptions`, `TeamOptions`, `ScheduleOptions`, `TeamIds`, `ToDateOptions`                                                                                                                                          |
 | Dates           | `ApiDate`, `ApiDateTime`                                                                                                                                                                                                |
 | Schedules       | `Schedule`, `ScheduleGame`, `Team`, `Result`, `GameTimeAlias`                                                                                                                                                           |
 | Standings       | `Standings`, `StandingsGroup`, `StandingsTeam`                                                                                                                                                                          |

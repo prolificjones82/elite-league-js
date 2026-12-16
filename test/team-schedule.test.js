@@ -114,6 +114,16 @@ test('invalid teamIds reject with a RangeError before any request', async (t) =>
     assert.equal(urls.length, 0);
 });
 
+test('getTeamSeasonSchedule without teamIds rejects with a RangeError', async (t) => {
+    const urls = mockFiles(t, {});
+
+    await assert.rejects(new ScheduleRequest().getTeamSeasonSchedule(2025), {
+        name: 'RangeError',
+        message: 'Invalid teamIds: undefined',
+    });
+    assert.deepEqual(urls, []);
+});
+
 test('getTeamSeasonSchedule combines every competition, sorted by start time', async (t) => {
     const urls = mockFiles(t, {
         '/league-matches/2025/3.json': [

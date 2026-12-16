@@ -69,8 +69,8 @@ console.log(standings);
   the season (league, Challenge Cup and playoffs), sorted by start time.
 - `getTeamSchedule(league, season, teamId)` returns a team's schedule with a
   `matches` array.
-- `getStandings(league, season)` returns an array of standings groups. Each
-  group contains a `clubs` array.
+- `getStandings(league, season, options?)` returns an array of standings groups. Each
+  group contains a `clubs` array. `options.teamIds` keeps only those teams' rows.
 
 Each match's `status` is returned as a display-friendly `GameStatus` value
 (for example `'Result'` rather than the API's `AFTER_MATCH`), so you can
@@ -136,6 +136,16 @@ const season = await scheduleRequest.getTeamSeasonSchedule(2025, teamId);
 `getTeamSeasonSchedule()` skips a competition with no schedule yet, such as the playoffs early in
 a season, and each match's `league_id` says which competition it's in. Both methods take several
 team IDs, e.g. `[96, 98]`.
+
+The same `teamIds` option gives your club's row in the table, and its scorers and goalkeepers:
+
+```js
+const [group] = await standingsRequest.getStandings(League.EIHL, 2025, { teamIds: [teamId] });
+const [club] = group.clubs; // keeps its league position, e.g. club.position === 8
+
+const scorers = await statsRequest.getTopScorers(League.EIHL, 2025, { teamIds: [teamId] });
+const goalies = await statsRequest.getTopGoalies(League.EIHL, 2025, { teamIds: [teamId] });
+```
 
 ### Match details
 
@@ -218,9 +228,10 @@ send a CORS preflight first.
 - `getTeamPlayerStats(league, season, teamId)` returns an array of a team's
   players with their statistics for the season, in the same shape as
   `getPlayerStats()`.
-- `getTopScorers(league, season)` returns an array of the league's scorers,
-  sorted by points.
-- `getTopGoalies(league, season)` returns an array of the league's goalkeepers.
+- `getTopScorers(league, season, options?)` returns an array of the league's scorers,
+  sorted by points. `options.teamIds` keeps only those teams' scorers.
+- `getTopGoalies(league, season, options?)` returns an array of the league's goalkeepers.
+  `options.teamIds` keeps only those teams' goalkeepers.
 
 ```js
 import { StatsRequest } from '@prolificjones82/elite-league-js';

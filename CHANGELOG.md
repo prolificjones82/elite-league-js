@@ -18,7 +18,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `ScheduleRequest.getTeamSeasonSchedule(season, teamIds)` returns the teams' matches in every
   competition of a season (league, Challenge Cup and playoffs), sorted by start time. A
   competition with no schedule yet adds no matches.
-- `ScheduleOptions` and `TeamIds` types.
+- `getStandings()`, `getTopScorers()` and `getTopGoalies()` take the same `teamIds` option, to
+  return only those teams' rows (keeping their league position), scorers and goalkeepers.
+- `TeamOptions`, `ScheduleOptions` and `TeamIds` types.
 - [docs/API.md](docs/API.md), a reference for every public method, option, enum and type.
 - The package can be loaded with `require()` from CommonJS, through Node's support for requiring
   ES modules. In TypeScript, this needs `"module": "nodenext"` or `"node20"`.

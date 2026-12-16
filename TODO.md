@@ -22,7 +22,7 @@ from earlier reviews have been removed; see `CHANGELOG.md` for what changed.
 - [x] Document that a standings row's `id` is the team ID used everywhere else. `partTeamId` is a
       different number (Belfast Giants: `id` 91, `partTeamId` 515), so filtering standings on it
       finds nothing. Add a comment to `StandingsTeam` and a note in `docs/API.md`.
-- [ ] Consider a `teamIds` option for `getStandings()`, `getTopScorers()` and `getTopGoalies()`,
+- [x] Consider a `teamIds` option for `getStandings()`, `getTopScorers()` and `getTopGoalies()`,
       like `getLeagueSchedule()`'s, so a club site can get its own row, scorers and goalkeepers
       the same way. Each response already carries the team ID (`id`, `teamId`).
 

@@ -3,14 +3,10 @@ import { pathSegment } from '../Utils/pathSegment';
 import { League } from '../Enums';
 import { Schedule, ScheduleGame } from '../Response';
 import { toGameStatus } from '../Utils/gameStatus';
+import { splitTeamOptions, teamIdSet, type TeamIds, type TeamOptions } from '../Utils/teamIds';
 
-/** One team ID or several, each a whole number or a string of digits. */
-export type TeamIds = string | number | readonly (string | number)[];
-
-export type ScheduleOptions = RequestOptions & {
-    /** Only return matches where one of these teams plays, at home or away. */
-    teamIds?: TeamIds;
-};
+/** `getLeagueSchedule()`'s options: `teamIds` keeps the matches where one of the teams plays. */
+export type ScheduleOptions = TeamOptions;
 
 /** The competitions a season can have, in the order their schedules are fetched. */
 const SEASON_LEAGUES = [League.EIHL, League.CHALLENGE_CUP, League.PLAYOFFS];
@@ -24,15 +20,6 @@ function mapGameStatuses(schedule: Schedule): Schedule {
     }
 
     return schedule;
-}
-
-/** Check team IDs and return them as numbers. Throws a `RangeError` naming `teamIds`. */
-function teamIdSet(teamIds: TeamIds): Set<number> {
-    const ids = Array.isArray(teamIds) ? teamIds : [teamIds];
-
-    if (ids.length === 0) throw new RangeError('Invalid teamIds: []');
-
-    return new Set(ids.map((id) => Number(pathSegment('teamIds', id))));
 }
 
 function playsIn(match: ScheduleGame, teams: Set<number>): boolean {
@@ -49,8 +36,7 @@ export class ScheduleRequest extends Client {
         year: number | string,
         options?: ScheduleOptions,
     ): Promise<Schedule> {
-        const { teamIds, ...requestOptions } = options ?? {};
-        const teams = teamIds === undefined ? null : teamIdSet(teamIds);
+        const { teams, requestOptions } = splitTeamOptions(options);
         const path = `/league-matches/${pathSegment('year', year)}/${pathSegment('league', league)}.json`;
         const schedule = mapGameStatuses(
             await this.makeRequest<Schedule>('get', path, undefined, requestOptions),
