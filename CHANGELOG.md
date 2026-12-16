@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- Request methods now reject a game id, team id, year or league that isn't a whole number, with
+  a `RangeError` and before any request is sent. An id such as `'../../other-bucket/file.json?'`
+  could change the request path and, because the API is a path-style S3 URL, fetch a file from
+  another bucket.
+
 ### Added
 
 - Declaration maps and the TypeScript source are now in the package, so Go to Definition in an

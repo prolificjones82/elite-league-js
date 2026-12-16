@@ -5,7 +5,7 @@ Findings from a review of the codebase on 2026-12-16. Completed items from the e
 
 ## Security
 
-- [ ] Validate or encode the ids and years that go into request paths. Every request method puts
+- [x] Validate or encode the ids and years that go into request paths. Every request method puts
       its arguments into the URL with `String(...)`, so an id from untrusted input (a route
       parameter, a query string) can change the path. Because `BASE_URL` is a path-style S3 URL,
       `..` segments climb out of the EIHL bucket: `getGameInfoAndRoster('../../other-bucket/payload.json?')`

@@ -461,3 +461,87 @@ test('setHeaders stores the headers for later requests', async (t) => {
         'x-api-client': 'test',
     });
 });
+
+// Every request method, with an argument list builder that puts `bad` in one named position
+const pathArguments = [
+    ['getLeagueSchedule', ScheduleRequest, ['league', 'year'], (a) => [a.league, a.year]],
+    [
+        'getTeamSchedule',
+        ScheduleRequest,
+        ['league', 'year', 'team'],
+        (a) => [a.league, a.year, a.team],
+    ],
+    ['getStandings', StandingsRequest, ['league', 'year'], (a) => [a.league, a.year]],
+    ['getGameInfoAndRoster', GameInfoRequest, ['gameId'], (a) => [a.gameId]],
+    ['getGameEvents', GameInfoRequest, ['gameId'], (a) => [a.gameId]],
+    ['getPlayerStats', GameInfoRequest, ['gameId', 'teamId'], (a) => [a.gameId, a.teamId]],
+    ['getGoalieStats', GameInfoRequest, ['gameId'], (a) => [a.gameId]],
+    ['getTeamStats', GameInfoRequest, ['gameId', 'teamId'], (a) => [a.gameId, a.teamId]],
+    ['getShots', GameInfoRequest, ['gameId'], (a) => [a.gameId]],
+    [
+        'getTeamPlayerStats',
+        StatsRequest,
+        ['league', 'year', 'team'],
+        (a) => [a.league, a.year, a.team],
+    ],
+    ['getTopScorers', StatsRequest, ['league', 'year'], (a) => [a.league, a.year]],
+    ['getTopGoalies', StatsRequest, ['league', 'year'], (a) => [a.league, a.year]],
+];
+const validArguments = { league: 3, year: 2025, gameId: 4054, teamId: 96, team: 96 };
+
+test('every request method rejects path arguments that are not whole numbers', async (t) => {
+    const fetchMock = t.mock.method(globalThis, 'fetch', async () => {
+        throw new Error('fetch should not be called');
+    });
+    // Path traversal (out of the bucket on path-style S3), query, fragment and non-integers
+    const badValues = [
+        '../../other-bucket/payload.json?',
+        '4054/../x',
+        '%2e%2e',
+        '4054?',
+        '4054#',
+        '',
+        ' 4054',
+        '-1',
+        '4054.5',
+        -1,
+        4054.5,
+        NaN,
+        Infinity,
+        null,
+        undefined,
+    ];
+
+    for (const [method, RequestClass, names, build] of pathArguments) {
+        for (const name of names) {
+            for (const bad of badValues) {
+                const args = build({ ...validArguments, [name]: bad });
+                await assert.rejects(
+                    new RequestClass(null)[method](...args),
+                    (error) =>
+                        error instanceof RangeError &&
+                        error.message.startsWith(`Invalid ${name}: `),
+                    `${method} ${name}=${String(bad)}`,
+                );
+            }
+        }
+    }
+
+    assert.equal(fetchMock.mock.callCount(), 0);
+});
+
+test('path arguments accept whole numbers given as numbers or digit strings', async (t) => {
+    const calls = [];
+    t.mock.method(globalThis, 'fetch', async (url) => {
+        calls.push(url);
+        return new Response('{}');
+    });
+
+    await new GameInfoRequest(null).getPlayerStats('4054', 96);
+    await new GameInfoRequest(null).getPlayerStats(4054, '096');
+
+    assert.deepEqual(calls, [
+        `${baseUrl}/matches/4054/team-stats/96.json`,
+        `${baseUrl}/matches/4054/team-stats/096.json`,
+    ]);
+});

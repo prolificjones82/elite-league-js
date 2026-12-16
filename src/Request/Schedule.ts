@@ -1,4 +1,5 @@
 import { Client, type RequestOptions } from '../Client';
+import { pathSegment } from '../Utils/pathSegment';
 import { League } from '../Enums';
 import { Schedule } from '../Response';
 import { toGameStatus } from '../Utils/gameStatus';
@@ -20,7 +21,7 @@ export class ScheduleRequest extends Client {
         year: number | string,
         options?: RequestOptions,
     ): Promise<Schedule> {
-        const path = `/league-matches/${String(year)}/${String(league)}.json`;
+        const path = `/league-matches/${pathSegment('year', year)}/${pathSegment('league', league)}.json`;
 
         return mapGameStatuses(await this.makeRequest<Schedule>('get', path, undefined, options));
     }
@@ -31,7 +32,7 @@ export class ScheduleRequest extends Client {
         team: string | number,
         options?: RequestOptions,
     ): Promise<Schedule> {
-        const path = `/league-team-matches/${String(year)}/${String(league)}/${String(team)}.json`;
+        const path = `/league-team-matches/${pathSegment('year', year)}/${pathSegment('league', league)}/${pathSegment('team', team)}.json`;
 
         return mapGameStatuses(await this.makeRequest<Schedule>('get', path, undefined, options));
     }
