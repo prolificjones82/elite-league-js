@@ -180,8 +180,13 @@ async function main() {
         return;
     }
 
+    // A tag that existed before this release (e.g. already pushed) must not be deleted on failure
+    let createdTag = true;
+
     if (version === current) {
-        if (!capture('git', ['rev-parse', '--verify', '--quiet', `refs/tags/${tag}`]).ok) {
+        if (capture('git', ['rev-parse', '--verify', '--quiet', `refs/tags/${tag}`]).ok) {
+            createdTag = false;
+        } else {
             run('git', ['tag', '-a', tag, '-m', `Release ${tag}`]);
         }
     } else {
@@ -192,9 +197,17 @@ async function main() {
     try {
         run('npm', ['publish', '--tag', distTag]);
     } catch (error) {
-        console.error(`\nPublishing failed. Nothing has been pushed. To undo the local release:`);
-        console.error(`  git tag -d ${tag}`);
-        if (version !== current) console.error('  git reset --hard HEAD~1');
+        if (createdTag) {
+            console.error(
+                `\nPublishing failed. Nothing has been pushed. To undo the local release:`,
+            );
+            console.error(`  git tag -d ${tag}`);
+            if (version !== current) console.error('  git reset --hard HEAD~1');
+        } else {
+            console.error(
+                `\nPublishing failed. The tag ${tag} already existed, so keep it and publish again.`,
+            );
+        }
         throw error;
     }
 

@@ -37,7 +37,7 @@ Findings from a review of the codebase on 2026-12-16. Completed items from the e
       imports without `.js` that Node can't load. `tsc-alias` has a watch mode (`-w`).
 - [x] Update `actions/checkout` and `actions/setup-node` from v4 to v5 in
       `.github/workflows/ci.yml`. GitHub warns that v4 runs on the deprecated Node 20. Done: both went to v7, the latest.
-- [ ] Only print `git tag -d <tag>` in the release script's publish-failure message when the
+- [x] Only print `git tag -d <tag>` in the release script's publish-failure message when the
       script created the tag. When the tag already existed (as it did for `1.0.0-rc.3`, which
       was pushed before publishing), deleting it locally is the wrong advice.
 - [ ] Consider Dependabot for GitHub Actions and npm dev dependencies. `npm audit` is clean
