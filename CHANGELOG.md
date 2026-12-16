@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Declaration maps and the TypeScript source are now in the package, so Go to Definition in an
+  editor opens the SDK's source instead of its `.d.ts` files.
+
 ## [1.0.0-rc.3] - 2026-12-15
 
 ### Added
