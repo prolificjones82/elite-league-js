@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The request classes' `headers` argument is optional: `new ScheduleRequest()` works as well as
   `new ScheduleRequest(null)`.
+- `package.json` declares `"sideEffects": false`, so bundlers can leave out the parts of the
+  package an app doesn't import.
 
 ## [1.0.0-rc.4] - 2026-12-16
 

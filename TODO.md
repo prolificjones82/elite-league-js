@@ -20,7 +20,7 @@ items from earlier reviews have been removed; see `CHANGELOG.md` for what change
 
 ## Package
 
-- [ ] Add `"sideEffects": false` to `package.json`, so bundlers can drop the parts of the package
+- [x] Add `"sideEffects": false` to `package.json`, so bundlers can drop the parts of the package
       an app doesn't import. Checked: no module runs code with side effects when it loads.
 
 ## Tooling
