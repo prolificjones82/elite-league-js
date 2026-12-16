@@ -150,13 +150,16 @@ for (const player of players) {
 
 ### Request headers
 
-Every request sends `Cache-Control: no-cache` and `Content-Type: application/json`.
-Pass an object of headers to the constructor to add to or override them, or
-`null` to use only the defaults:
+Requests send no headers of their own. They ask the browser to check with the API for a newer
+copy each time (fetch's `cache: 'no-cache'`), so a browser never shows a feed it cached earlier.
+Pass an object of headers to the constructor to send with every request, or `null` for none:
 
 ```js
-const scheduleRequest = new ScheduleRequest({ 'Cache-Control': 'max-age=60' });
+const scheduleRequest = new ScheduleRequest({ Accept: 'application/json' });
 ```
+
+In a browser, any header other than a few standard ones (such as `Accept`) makes every request
+send a CORS preflight first.
 
 ### Season stats
 
@@ -227,6 +230,11 @@ async function getSchedule() {
 `onResponse` is called for every response, including errors. Don't read the
 response body in it.
 
+This is for Node and other servers. In a browser, `response.headers.get('ETag')` returns `null`,
+because the API doesn't let browser code read that header. A browser doesn't need it, though: it
+keeps its own copy of each feed and asks the API whether it has changed, so an unchanged feed
+isn't downloaded again.
+
 ### TypeScript
 
 The response types (`Schedule`, `ScheduleGame`, `Standings`, `StandingsTeam`
@@ -273,10 +281,23 @@ npm run release -- --dry-run   # rehearse: run every check, pick a version, npm 
 npm run release                # release for real
 ```
 
-The release script must be run from an up-to-date, clean `main` branch while logged in to npm
-(`npm login`). It runs the type check, format check, tests and package lint, then asks which
-version to release, offering the next prerelease or stable version (and the current version if
-it isn't on npm yet). It then commits and tags the bump (`X.Y.Z`, with no `v`), publishes to npm (prereleases
-under their id, e.g. `rc`, stable versions under `latest`) and pushes the commit and tag.
+The release script must be run from an up-to-date, clean `main` branch. It runs the type check,
+format check, tests and package lint, then asks which version to release, offering the next
+prerelease or stable version (and the current version if it isn't on npm yet). It then commits
+and tags the bump (`X.Y.Z`, with no `v`) and pushes the commit and tag.
+
+Pushing the tag starts the Publish workflow (`.github/workflows/publish.yml`), which runs the
+checks again and publishes to npm with
+[trusted publishing](https://docs.npmjs.com/trusted-publishers): no npm login, token or one-time
+password, and each version gets a provenance statement. Prereleases go under their id (e.g.
+`rc`), stable versions under `latest`. Until the first stable version is published, a prerelease
+also moves `latest`, so a plain `npm install` gets the newest prerelease.
+
+If a publish fails, fix the cause and re-run the workflow from the repository's Actions tab. To
+publish a tag that's already on GitHub, open Actions > Publish > Run workflow and pick the tag
+under "Use workflow from".
+
+The package's trusted publisher on npmjs.com must name this repository and the workflow file
+`publish.yml`, and allow `npm dist-tag`.
 
 See [CHANGELOG.md](CHANGELOG.md) for release notes.

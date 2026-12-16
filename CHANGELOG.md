@@ -7,6 +7,40 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.0-rc.4] - 2026-12-16
+
+### Security
+
+- Request methods now reject a game id, team id, year or league that isn't a whole number, with
+  a `RangeError` and before any request is sent. An id such as `'../../other-bucket/file.json?'`
+  could change the request path and, because the API is a path-style S3 URL, fetch a file from
+  another bucket.
+
+### Changed
+
+- **Breaking:** `makeRequest` and `mergeHeaders` are now `protected`, so TypeScript code can only
+  call them from a request class. Use the request methods instead.
+- `getHeaders()` and `setHeaders()` now return a copy of the client's headers as a `Headers`
+  object, so changing the result no longer changes the headers sent with later requests. Use
+  `setHeaders()` to change them.
+- Requests no longer send `Cache-Control: no-cache` or `Content-Type: application/json` by
+  default. They use fetch's `cache: 'no-cache'` option instead, so a browser still checks for a
+  newer copy of each feed, but no longer sends a CORS preflight before every request. Pass
+  headers to the constructor or `setHeaders()` to send them again.
+
+### Added
+
+- Declaration maps and the TypeScript source are now in the package, so Go to Definition in an
+  editor opens the SDK's source instead of its `.d.ts` files.
+
+### Fixed
+
+- `npm run build` now empties `dist/` first, so files built from deleted source files are no
+  longer left behind and published.
+- `npm start` now builds a `dist/` that Node can load. It ran `tsc --watch` alone, so the rebuilt
+  files were missing the `.js` on their imports. It now runs `tsc-alias` in watch mode alongside
+  it.
+
 ## [1.0.0-rc.3] - 2026-12-15
 
 ### Added
@@ -122,7 +156,8 @@ First release, published to npm as `@prolificjones82/elite-league-js` under the 
 - The built package now loads in plain Node.js. Relative imports in the output have explicit
   `.js` extensions (`NodeNext` module resolution).
 
-[Unreleased]: https://github.com/prolificjones82/elite-league-js/compare/1.0.0-rc.3...HEAD
+[Unreleased]: https://github.com/prolificjones82/elite-league-js/compare/1.0.0-rc.4...HEAD
+[1.0.0-rc.4]: https://github.com/prolificjones82/elite-league-js/compare/1.0.0-rc.3...1.0.0-rc.4
 [1.0.0-rc.3]: https://github.com/prolificjones82/elite-league-js/compare/v1.0.0-rc.2...1.0.0-rc.3
 [1.0.0-rc.2]: https://github.com/prolificjones82/elite-league-js/compare/v1.0.0-rc.1...v1.0.0-rc.2
 [1.0.0-rc.1]: https://github.com/prolificjones82/elite-league-js/releases/tag/v1.0.0-rc.1

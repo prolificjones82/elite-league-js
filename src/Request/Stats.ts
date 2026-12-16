@@ -1,4 +1,5 @@
 import { Client, type RequestOptions } from '../Client';
+import { pathSegment } from '../Utils/pathSegment';
 import { League } from '../Enums';
 import { GoalieStat, PlayerStat, TopScorer } from '../Response';
 
@@ -10,7 +11,7 @@ export class StatsRequest extends Client {
         team: string | number,
         options?: RequestOptions,
     ): Promise<PlayerStat[]> {
-        const path = `/league-team-stats/${String(year)}/${String(league)}/${String(team)}.json`;
+        const path = `/league-team-stats/${pathSegment('year', year)}/${pathSegment('league', league)}/${pathSegment('team', team)}.json`;
 
         return this.makeRequest<PlayerStat[]>('get', path, undefined, options);
     }
@@ -21,7 +22,7 @@ export class StatsRequest extends Client {
         year: number | string,
         options?: RequestOptions,
     ): Promise<TopScorer[]> {
-        const path = `/league-top-scorers/${String(year)}/${String(league)}.json`;
+        const path = `/league-top-scorers/${pathSegment('year', year)}/${pathSegment('league', league)}.json`;
 
         return this.makeRequest<TopScorer[]>('get', path, undefined, options);
     }
@@ -32,7 +33,7 @@ export class StatsRequest extends Client {
         year: number | string,
         options?: RequestOptions,
     ): Promise<GoalieStat[]> {
-        const path = `/league-top-goalies/${String(year)}/${String(league)}.json`;
+        const path = `/league-top-goalies/${pathSegment('year', year)}/${pathSegment('league', league)}.json`;
 
         return this.makeRequest<GoalieStat[]>('get', path, undefined, options);
     }

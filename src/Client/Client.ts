@@ -1,38 +1,31 @@
-import { BASE_URL, CONTENT_TYPE } from '../Constants';
-import { ConnectionInterface } from './Interface/ConnectionInterface';
+import { BASE_URL } from '../Constants';
 import { NotModifiedError } from './NotModifiedError';
 import type { RequestOptions } from './RequestOptions';
 
-export abstract class Client implements ConnectionInterface {
-    private headers: HeadersInit;
+export abstract class Client {
+    private headers: Headers;
 
     constructor(headers: HeadersInit | null) {
-        this.headers = this.mergeHeaders(
-            {
-                'Cache-Control': 'no-cache',
-                'Content-Type': CONTENT_TYPE,
-            },
-            headers ?? {},
-        );
+        this.headers = this.mergeHeaders(headers ?? {});
     }
 
     /**
-     * Get value of headers
-     * @returns HeadersInit
+     * Get the headers sent with every request. This is a copy: change them with `setHeaders()`.
+     * @returns Headers
      */
-    getHeaders(): HeadersInit {
-        return this.headers;
+    getHeaders(): Headers {
+        return new Headers(this.headers);
     }
 
     /**
      * Merge headers over the current ones and use them for later requests
      * @param headers HeadersInit
-     * @returns HeadersInit
+     * @returns Headers, a copy of the headers now sent with every request
      */
-    setHeaders(headers: HeadersInit): HeadersInit {
+    setHeaders(headers: HeadersInit): Headers {
         this.headers = this.mergeHeaders(this.headers, headers);
 
-        return this.headers;
+        return this.getHeaders();
     }
 
     /**
@@ -40,7 +33,7 @@ export abstract class Client implements ConnectionInterface {
      * @param sources HeadersInit[]
      * @returns Headers
      */
-    mergeHeaders(...sources: HeadersInit[]) {
+    protected mergeHeaders(...sources: HeadersInit[]): Headers {
         let result = new Headers();
 
         for (let headersInit of sources) {
@@ -62,7 +55,7 @@ export abstract class Client implements ConnectionInterface {
      * @param options RequestOptions, e.g. an AbortSignal
      * @returns T
      */
-    async makeRequest<T>(
+    protected async makeRequest<T>(
         method: string,
         path: string,
         headers?: HeadersInit,
@@ -76,6 +69,10 @@ export abstract class Client implements ConnectionInterface {
         const params: RequestInit = {
             method,
             headers: requestHeaders,
+            // S3 sends no Cache-Control, so a browser would otherwise guess how long to keep a
+            // feed. This makes it check with S3 each time (a cheap 304 when nothing changed)
+            // without a custom header, so browser requests need no CORS preflight.
+            cache: 'no-cache',
         };
 
         if (options?.signal) params.signal = options.signal;
@@ -113,3 +110,10 @@ export abstract class Client implements ConnectionInterface {
         return response as T;
     }
 }
+
+// Fails to compile if these become callable from outside a request class again. `keyof` leaves
+// out protected members.
+type Expect<T extends true> = T;
+type IsInternal<K extends string> = K extends keyof Client ? false : true;
+type MakeRequestIsInternal = Expect<IsInternal<'makeRequest'>>;
+type MergeHeadersIsInternal = Expect<IsInternal<'mergeHeaders'>>;

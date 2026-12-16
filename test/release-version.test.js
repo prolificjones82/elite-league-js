@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { distTagFor, nextVersions, parseVersion } from '../scripts/release-version.js';
+import { distTagFor, movesLatest, nextVersions, parseVersion } from '../scripts/release-version.js';
 
 test('parseVersion reads stable and prerelease versions', () => {
     assert.deepEqual(parseVersion('1.2.3'), {
@@ -48,4 +48,20 @@ test('distTagFor uses the prerelease id, or latest for stable versions', () => {
     assert.equal(distTagFor('1.0.0-alpha.2'), 'alpha');
     assert.equal(distTagFor('2.0.0-rc.0'), 'rc');
     assert.equal(distTagFor('1.0.0'), 'latest');
+});
+
+test('movesLatest is true for a prerelease while no stable version is published', () => {
+    // The real published list when 1.0.0-rc.4 would be next, including an odd early version
+    const published = ['0.0.0-stage', '1.0.0-rc.1', '1.0.0-rc.2', '1.0.0-rc.3'];
+
+    assert.equal(movesLatest('1.0.0-rc.4', published), true);
+    assert.equal(movesLatest('1.0.0-rc.1', []), true);
+});
+
+test('movesLatest is false once a stable version is published', () => {
+    assert.equal(movesLatest('1.1.0-rc.1', ['1.0.0-rc.3', '1.0.0']), false);
+});
+
+test('movesLatest is false for a stable version, which is published under latest anyway', () => {
+    assert.equal(movesLatest('1.0.0', ['1.0.0-rc.3']), false);
 });

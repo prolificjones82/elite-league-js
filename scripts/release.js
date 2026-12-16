@@ -1,22 +1,25 @@
 #!/usr/bin/env node
 /**
- * Release the package to npm.
+ * Release the package: tag a version and push it, so GitHub Actions publishes it to npm
+ * (.github/workflows/publish.yml, which runs scripts/publish.js).
  *
- *   npm run release              # check, test, build, choose a version, publish, push
- *   npm run release -- --dry-run # everything except bumping, tagging, publishing and pushing
+ *   npm run release              # check, test, build, choose a version, tag, push
+ *   npm run release -- --dry-run # everything except bumping, tagging and pushing
  *
  * Steps:
  *   1. Require the `main` branch, a clean working tree, and no difference from origin/main.
  *   2. Run the type check, format check, tests (which build) and package lint.
  *   3. Ask which version to release (the current one is only offered if it isn't on npm yet).
  *   4. Commit the bump and tag it X.Y.Z, with no `v` (`npm version`), or tag the current version.
- *   5. `npm publish`, under the prerelease id as dist-tag (e.g. `alpha`) or `latest`.
- *   6. Push the commit and tag to origin.
+ *   5. Push the commit and tag to origin. The tag starts the publish workflow, which publishes
+ *      under the prerelease id as dist-tag (e.g. `alpha`) or `latest`. Until the first stable
+ *      version is published, a prerelease also moves `latest`.
  */
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { createInterface } from 'node:readline';
-import { distTagFor, nextVersions, parseVersion } from './release-version.js';
+import { publishedVersions } from './published-versions.js';
+import { distTagFor, movesLatest, nextVersions, parseVersion } from './release-version.js';
 
 const RELEASE_BRANCH = 'main';
 const dryRun = process.argv.includes('--dry-run');
@@ -59,30 +62,6 @@ function checkGitState() {
             `Local ${RELEASE_BRANCH} differs from origin/${RELEASE_BRANCH}. Pull or push first.`,
         );
     }
-}
-
-function checkNpmLogin() {
-    const whoami = capture('npm', ['whoami']);
-    if (!whoami.ok) {
-        if (dryRun) {
-            console.warn('\nWarning: not logged in to npm. Run `npm login` before a real release.');
-            return;
-        }
-        throw new Error('Not logged in to npm. Run `npm login` first.');
-    }
-    console.log(`\nLogged in to npm as ${whoami.stdout}.`);
-}
-
-function publishedVersions(name) {
-    const result = capture('npm', ['view', name, 'versions', '--json']);
-
-    if (!result.ok) {
-        if (/E404/.test(result.stderr)) return [];
-        throw new Error(`Could not read published versions of ${name}:\n${result.stderr}`);
-    }
-
-    const versions = JSON.parse(result.stdout || '[]');
-    return Array.isArray(versions) ? versions : [versions];
 }
 
 async function chooseVersion(current, published) {
@@ -135,11 +114,15 @@ async function chooseVersion(current, published) {
         }
 
         const distTag = distTagFor(version);
+        const moveLatest = movesLatest(version, published);
+        const alsoLatest = moveLatest
+            ? ' (and move "latest", as there\'s no stable release yet)'
+            : '';
         const confirm = await ask(
-            `\nRelease ${version} under the "${distTag}" tag${dryRun ? ' (dry run)' : ''}? [y/N] `,
+            `\nRelease ${version} under the "${distTag}" tag${alsoLatest}${dryRun ? ' (dry run)' : ''}? [y/N] `,
         );
 
-        return confirm.trim().toLowerCase() === 'y' ? { version, distTag } : null;
+        return confirm.trim().toLowerCase() === 'y' ? { version, distTag, moveLatest } : null;
     } finally {
         rl.close();
     }
@@ -150,7 +133,6 @@ async function main() {
     console.log(`Releasing ${name}${dryRun ? ' (dry run)' : ''}`);
 
     checkGitState();
-    checkNpmLogin();
 
     run('npm', ['run', 'check']);
     run('npm', ['run', 'format:check']);
@@ -163,12 +145,13 @@ async function main() {
         return;
     }
 
-    const { version, distTag } = release;
+    const { version, distTag, moveLatest } = release;
     const tag = version;
+    const publishes = `GitHub Actions publishes it under "${distTag}"${moveLatest ? ' and moves "latest"' : ''}`;
 
     if (dryRun) {
         console.log(
-            `\nDry run: would ${version === current ? `tag ${tag}` : `bump to ${version} and tag ${tag}`}, publish under "${distTag}" and push.`,
+            `\nDry run: would ${version === current ? `tag ${tag}` : `bump to ${version} and tag ${tag}`} and push. ${publishes}.`,
         );
         run('npm', ['publish', '--dry-run', '--tag', distTag]);
         return;
@@ -183,18 +166,24 @@ async function main() {
         run('npm', ['version', version, '--tag-version-prefix=', '-m', 'Release %s']);
     }
 
-    try {
-        run('npm', ['publish', '--tag', distTag]);
-    } catch (error) {
-        console.error(`\nPublishing failed. Nothing has been pushed. To undo the local release:`);
-        console.error(`  git tag -d ${tag}`);
-        if (version !== current) console.error('  git reset --hard HEAD~1');
-        throw error;
-    }
+    // Pushing a tag that's already on GitHub doesn't start the publish workflow
+    const tagWasPushed = capture('git', [
+        'ls-remote',
+        '--exit-code',
+        '--tags',
+        'origin',
+        `refs/tags/${tag}`,
+    ]).ok;
 
     run('git', ['push', '--follow-tags', 'origin', RELEASE_BRANCH]);
 
-    console.log(`\nReleased ${name}@${version} under the "${distTag}" tag.`);
+    if (tagWasPushed) {
+        console.log(
+            `\nThe tag ${tag} was already on GitHub, so the push didn't start a publish. Start it by hand: Actions > Publish > Run workflow, with ${tag} under "Use workflow from".`,
+        );
+    } else {
+        console.log(`\nPushed ${tag}. ${publishes}. Follow it in the repository's Actions tab.`);
+    }
 }
 
 main().catch((error) => {

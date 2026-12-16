@@ -25,10 +25,10 @@ async function assertRequest(t, request, invoke, expectedPath) {
     assert.equal(calls.length, 1);
     assert.equal(calls[0][0], `${baseUrl}${expectedPath}`);
     assert.equal(calls[0][1].method, 'get');
-    assert.deepEqual(Object.fromEntries(new Headers(calls[0][1].headers)), {
-        'cache-control': 'no-cache',
-        'content-type': 'application/json',
-    });
+    assert.deepEqual(Object.fromEntries(new Headers(calls[0][1].headers)), {});
+    assert.equal(calls[0][1].cache, 'no-cache');
+    // A real Request rejects unknown options, so this checks them on each Node version CI runs
+    assert.equal(new Request(calls[0][0], calls[0][1]).cache, 'no-cache');
     assert.equal('body' in calls[0][1], false);
 }
 
@@ -348,7 +348,7 @@ test('request methods reject API errors returned in a successful HTTP response',
     });
 });
 
-test('constructor headers are sent with requests and override the defaults', async (t) => {
+test('constructor headers are sent with requests', async (t) => {
     const calls = [];
     t.mock.method(globalThis, 'fetch', async (...args) => {
         calls.push(args);
@@ -362,7 +362,6 @@ test('constructor headers are sent with requests and override the defaults', asy
 
     assert.deepEqual(Object.fromEntries(new Headers(calls[0][1].headers)), {
         'cache-control': 'max-age=60',
-        'content-type': 'application/json',
         'x-api-client': 'test',
     });
 });
@@ -456,8 +455,109 @@ test('setHeaders stores the headers for later requests', async (t) => {
     await request.getStandings(3, 2025);
 
     assert.deepEqual(Object.fromEntries(new Headers(calls[0][1].headers)), {
-        'cache-control': 'no-cache',
-        'content-type': 'application/json',
         'x-api-client': 'test',
     });
+});
+
+test('getHeaders and setHeaders return copies that do not change the client', async (t) => {
+    const calls = [];
+    t.mock.method(globalThis, 'fetch', async (...args) => {
+        calls.push(args);
+        return new Response(JSON.stringify(successResponse));
+    });
+
+    const request = new StandingsRequest(null);
+    new Headers(request.getHeaders()).set('x-from-get', '1');
+    request.getHeaders().set('x-from-get', '1');
+    request.setHeaders({ 'X-Api-Client': 'test' }).set('x-from-set', '1');
+    await request.getStandings(3, 2025);
+
+    assert.deepEqual(Object.fromEntries(new Headers(calls[0][1].headers)), {
+        'x-api-client': 'test',
+    });
+    assert.equal(request.getHeaders().get('x-api-client'), 'test');
+});
+
+// Every request method, with an argument list builder that puts `bad` in one named position
+const pathArguments = [
+    ['getLeagueSchedule', ScheduleRequest, ['league', 'year'], (a) => [a.league, a.year]],
+    [
+        'getTeamSchedule',
+        ScheduleRequest,
+        ['league', 'year', 'team'],
+        (a) => [a.league, a.year, a.team],
+    ],
+    ['getStandings', StandingsRequest, ['league', 'year'], (a) => [a.league, a.year]],
+    ['getGameInfoAndRoster', GameInfoRequest, ['gameId'], (a) => [a.gameId]],
+    ['getGameEvents', GameInfoRequest, ['gameId'], (a) => [a.gameId]],
+    ['getPlayerStats', GameInfoRequest, ['gameId', 'teamId'], (a) => [a.gameId, a.teamId]],
+    ['getGoalieStats', GameInfoRequest, ['gameId'], (a) => [a.gameId]],
+    ['getTeamStats', GameInfoRequest, ['gameId', 'teamId'], (a) => [a.gameId, a.teamId]],
+    ['getShots', GameInfoRequest, ['gameId'], (a) => [a.gameId]],
+    [
+        'getTeamPlayerStats',
+        StatsRequest,
+        ['league', 'year', 'team'],
+        (a) => [a.league, a.year, a.team],
+    ],
+    ['getTopScorers', StatsRequest, ['league', 'year'], (a) => [a.league, a.year]],
+    ['getTopGoalies', StatsRequest, ['league', 'year'], (a) => [a.league, a.year]],
+];
+const validArguments = { league: 3, year: 2025, gameId: 4054, teamId: 96, team: 96 };
+
+test('every request method rejects path arguments that are not whole numbers', async (t) => {
+    const fetchMock = t.mock.method(globalThis, 'fetch', async () => {
+        throw new Error('fetch should not be called');
+    });
+    // Path traversal (out of the bucket on path-style S3), query, fragment and non-integers
+    const badValues = [
+        '../../other-bucket/payload.json?',
+        '4054/../x',
+        '%2e%2e',
+        '4054?',
+        '4054#',
+        '',
+        ' 4054',
+        '-1',
+        '4054.5',
+        -1,
+        4054.5,
+        NaN,
+        Infinity,
+        null,
+        undefined,
+    ];
+
+    for (const [method, RequestClass, names, build] of pathArguments) {
+        for (const name of names) {
+            for (const bad of badValues) {
+                const args = build({ ...validArguments, [name]: bad });
+                await assert.rejects(
+                    new RequestClass(null)[method](...args),
+                    (error) =>
+                        error instanceof RangeError &&
+                        error.message.startsWith(`Invalid ${name}: `),
+                    `${method} ${name}=${String(bad)}`,
+                );
+            }
+        }
+    }
+
+    assert.equal(fetchMock.mock.callCount(), 0);
+});
+
+test('path arguments accept whole numbers given as numbers or digit strings', async (t) => {
+    const calls = [];
+    t.mock.method(globalThis, 'fetch', async (url) => {
+        calls.push(url);
+        return new Response('{}');
+    });
+
+    await new GameInfoRequest(null).getPlayerStats('4054', 96);
+    await new GameInfoRequest(null).getPlayerStats(4054, '096');
+
+    assert.deepEqual(calls, [
+        `${baseUrl}/matches/4054/team-stats/96.json`,
+        `${baseUrl}/matches/4054/team-stats/096.json`,
+    ]);
 });
