@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- The package can be loaded with `require()` from CommonJS, through Node's support for requiring
+  ES modules. In TypeScript, this needs `"module": "nodenext"` or `"node20"`.
+
+### Changed
+
+- **Breaking:** requires Node.js 22.12 or later, the first Node 22 release that can `require()`
+  an ES module without a flag.
+
 ## [1.0.0-rc.5] - 2026-12-16
 
 ### Changed

@@ -4,11 +4,22 @@ An ES module SDK for retrieving schedules, standings and match details from the
 Elite League API. Requests use the API's public JSON endpoints and return parsed response
 data. TypeScript types are included.
 
-The package is ESM-only. From CommonJS, load it with `await import()`.
+It works with both `import` and `require()`:
+
+```js
+import { ScheduleRequest } from '@prolificjones82/elite-league-js';
+// or, from CommonJS
+const { ScheduleRequest } = require('@prolificjones82/elite-league-js');
+```
+
+The package is an ES module. `require()` loads it through Node's built-in support for requiring
+ES modules, which needs Node.js 22.12 or later. In a CommonJS TypeScript project, set
+`"module": "nodenext"` (or `"node20"`) in `tsconfig.json`; the older `"node16"` setting makes
+TypeScript reject the `require()`.
 
 ## Requirements
 
-- Node.js 22 or later
+- Node.js 22.12 or later
 
 ## Installation
 
