@@ -5,7 +5,7 @@ from earlier reviews have been removed; see `CHANGELOG.md` for what changed.
 
 ## Decisions for you
 
-- [ ] Decide on the licence before `1.0.0`. GPL-3.0-or-later requires any app that bundles the SDK
+- [x] Decide on the licence before `1.0.0`. GPL-3.0-or-later requires any app that bundles the SDK
       and is distributed (such as a club website's JavaScript) to be released under the GPL too.
       That can put off the single-club sites the team schedules are meant for. MIT, or LGPL to
       keep changes to the SDK itself open, are common for SDKs.

@@ -365,3 +365,7 @@ The package's trusted publisher on npmjs.com must name this repository and the w
 `publish.yml`, and allow `npm dist-tag`. Staging (`npm stage publish`) is always allowed.
 
 See [CHANGELOG.md](CHANGELOG.md) for release notes.
+
+## Licence
+
+[MIT](LICENSE)

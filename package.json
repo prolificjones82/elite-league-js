@@ -28,7 +28,7 @@
         "api",
         "typescript"
     ],
-    "license": "GPL-3.0-or-later",
+    "license": "MIT",
     "author": "Lee Jones <mail@leejones.me.uk>",
     "type": "module",
     "sideEffects": false,

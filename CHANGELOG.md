@@ -25,6 +25,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **The licence is now MIT** (was GPL-3.0-or-later), so the SDK can be used in any project,
+  including closed-source websites, as long as the copyright notice is kept. Versions published
+  before `1.0.0-rc.6` keep their GPL licence.
 - **Breaking:** requires Node.js 22.12 or later, the first Node 22 release that can `require()`
   an ES module without a flag.
 
