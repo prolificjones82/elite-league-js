@@ -33,8 +33,6 @@ items from earlier reviews have been removed; see `CHANGELOG.md` for what change
 - [x] Test `scripts/publish.js`'s decisions (stage or not, move `latest` or not, wait or not).
       Only `scripts/release-version.js` has tests. Moving the decisions into a pure function, like
       `movesLatest`, would make them testable.
-- [ ] Make `npm run test:live` work on Windows. It sets `ELITE_LEAGUE_LIVE_TEST=1` with shell
-      syntax that Windows' `cmd` doesn't understand.
 
 ## The docs and the S3 data disagree
 
