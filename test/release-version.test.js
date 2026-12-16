@@ -1,6 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { distTagFor, movesLatest, nextVersions, parseVersion } from '../scripts/release-version.js';
+import {
+    distTagFor,
+    movesLatest,
+    nextVersions,
+    parseVersion,
+    publishPlan,
+} from '../scripts/release-version.js';
 
 test('parseVersion reads stable and prerelease versions', () => {
     assert.deepEqual(parseVersion('1.2.3'), {
@@ -64,4 +70,50 @@ test('movesLatest is false once a stable version is published', () => {
 
 test('movesLatest is false for a stable version, which is published under latest anyway', () => {
     assert.equal(movesLatest('1.0.0', ['1.0.0-rc.3']), false);
+});
+
+test('publishPlan stages a new prerelease, then waits for approval to move latest', () => {
+    assert.deepEqual(publishPlan('1.0.0-rc.5', ['1.0.0-rc.3', '1.0.0-rc.4']), {
+        stage: true,
+        distTag: 'rc',
+        moveLatest: true,
+        waitForApproval: true,
+    });
+});
+
+test('publishPlan only moves latest for a prerelease that is already live', () => {
+    // A re-run after a late approval
+    assert.deepEqual(publishPlan('1.0.0-rc.5', ['1.0.0-rc.4', '1.0.0-rc.5']), {
+        stage: false,
+        distTag: 'rc',
+        moveLatest: true,
+        waitForApproval: false,
+    });
+});
+
+test('publishPlan stages a stable version under latest without moving anything', () => {
+    assert.deepEqual(publishPlan('1.0.0', ['1.0.0-rc.5']), {
+        stage: true,
+        distTag: 'latest',
+        moveLatest: false,
+        waitForApproval: false,
+    });
+});
+
+test('publishPlan leaves latest alone for a prerelease after a stable release', () => {
+    assert.deepEqual(publishPlan('1.1.0-rc.1', ['1.0.0']), {
+        stage: true,
+        distTag: 'rc',
+        moveLatest: false,
+        waitForApproval: false,
+    });
+});
+
+test('publishPlan does nothing for a stable version that is already live', () => {
+    assert.deepEqual(publishPlan('1.0.0', ['1.0.0-rc.5', '1.0.0']), {
+        stage: false,
+        distTag: 'latest',
+        moveLatest: false,
+        waitForApproval: false,
+    });
 });

@@ -79,3 +79,26 @@ export function movesLatest(version, published) {
 
     return !published.some((v) => /^\d+\.\d+\.\d+$/.test(v));
 }
+
+/**
+ * What the Publish workflow should do for `version`: stage it unless it's already live, under
+ * which dist-tag, and whether to move `latest` to it (after waiting for the staged version to be
+ * approved, if it isn't live yet). Re-running for a live version only finishes moving `latest`.
+ * @param {string} version
+ * @param {string[]} published versions already on npm (may include `version` itself)
+ * @returns {{ stage: boolean, distTag: string, moveLatest: boolean, waitForApproval: boolean }}
+ */
+export function publishPlan(version, published) {
+    const live = published.includes(version);
+    const moveLatest = movesLatest(
+        version,
+        published.filter((v) => v !== version),
+    );
+
+    return {
+        stage: !live,
+        distTag: distTagFor(version),
+        moveLatest,
+        waitForApproval: moveLatest && !live,
+    };
+}

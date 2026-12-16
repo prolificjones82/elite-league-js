@@ -1,6 +1,6 @@
 {
     "name": "@prolificjones82/elite-league-js",
-    "version": "1.0.0-rc.4",
+    "version": "1.0.0-rc.5",
     "description": "Elite League API SDK in JS",
     "scripts": {
         "start": "node scripts/watch.js",
@@ -31,6 +31,7 @@
     "license": "GPL-3.0-or-later",
     "author": "Lee Jones <mail@leejones.me.uk>",
     "type": "module",
+    "sideEffects": false,
     "main": "./dist/index.js",
     "types": "./dist/index.d.ts",
     "exports": {
@@ -54,8 +55,8 @@
     },
     "homepage": "https://github.com/prolificjones82/elite-league-js#readme",
     "devDependencies": {
-        "@arethetypeswrong/cli": "^0.18.5",
-        "prettier": "^3.9.10",
+        "@arethetypeswrong/cli": "^0.18.6",
+        "prettier": "^3.10.2",
         "publint": "^0.3.25",
         "tsc-alias": "^1.9.12",
         "typescript": "^7.0.2"

@@ -19,7 +19,7 @@
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { publishedVersions } from './published-versions.js';
-import { distTagFor, movesLatest } from './release-version.js';
+import { publishPlan } from './release-version.js';
 
 const dryRun = process.argv.includes('--dry-run');
 const APPROVAL_WAIT_MINUTES = 30;
@@ -63,43 +63,49 @@ async function main() {
         throw new Error(`The tag ${tag} doesn't match the version in package.json (${version}).`);
     }
 
-    const published = publishedVersions(name);
-    const live = published.includes(version);
-    const distTag = distTagFor(version);
-    const moveLatest = movesLatest(
+    const { stage, distTag, moveLatest, waitForApproval } = publishPlan(
         version,
-        published.filter((v) => v !== version),
+        publishedVersions(name),
     );
     const latest = ['dist-tag', 'add', `${name}@${version}`, 'latest'];
 
-    if (live) {
+    if (!stage) {
         console.log(`${name}@${version} is already live, so it isn't staged again.`);
     } else {
         console.log(
             `Staging ${name}@${version} under "${distTag}"${moveLatest ? ', then moving "latest" once approved' : ''}${dryRun ? ' (dry run)' : ''}.`,
         );
-        run('npm', [
-            'stage',
-            'publish',
-            '--tag',
-            distTag,
-            '--provenance',
-            ...(dryRun ? ['--dry-run'] : []),
-        ]);
+        try {
+            run('npm', [
+                'stage',
+                'publish',
+                '--tag',
+                distTag,
+                '--provenance',
+                ...(dryRun ? ['--dry-run'] : []),
+            ]);
+        } catch (error) {
+            // A version can only be staged once, and CI can't list staged versions to check
+            throw new Error(
+                `${error.message} If ${version} is already staged, approve it on npmjs.com (the package's Staged Packages tab), then re-run this workflow to finish. To stage it again instead, reject the staged copy first.`,
+            );
+        }
     }
 
     if (!moveLatest) {
-        if (!live)
+        if (stage)
             console.log(`\nApprove ${version} on npmjs.com (the package's Staged Packages tab).`);
         return;
     }
 
     if (dryRun) {
-        console.log(`\nDry run: would wait for approval, then run npm ${latest.join(' ')}`);
+        console.log(
+            `\nDry run: would ${waitForApproval ? 'wait for approval, then ' : ''}run npm ${latest.join(' ')}`,
+        );
         return;
     }
 
-    if (!live) {
+    if (waitForApproval) {
         console.log(
             `\nApprove ${version} on npmjs.com (the package's Staged Packages tab). Waiting up to ${APPROVAL_WAIT_MINUTES} minutes to move "latest"...`,
         );
