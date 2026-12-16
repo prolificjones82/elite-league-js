@@ -1,7 +1,40 @@
 # TODO
 
-Findings from a review of the codebase on 2026-12-16. Completed items from the earlier reviews
-(2026-12-10 and 2026-12-15) have been removed; see `CHANGELOG.md` for what changed.
+Findings from reviews of the codebase on 2026-12-16, the last after `1.0.0-rc.4`. Completed
+items from earlier reviews have been removed; see `CHANGELOG.md` for what changed.
+
+## Documentation
+
+- [ ] Update the README for the path argument check. "The `season` and `teamId` arguments accept
+      either a string or a number" should say they must be whole numbers, and that anything else
+      rejects with a `RangeError`.
+- [ ] List every error a request can reject with in the README's TypeScript section: `Error` for
+      HTTP and API errors, `RangeError` for an invalid argument, `NotModifiedError` for a 304, and
+      the signal's reason for a cancelled request. It only mentions `Error`.
+- [ ] Add `NotModifiedError` to the README's list of what the package exports.
+
+## Client
+
+- [ ] Make the constructor's `headers` argument optional, so `new ScheduleRequest()` works as well
+      as `new ScheduleRequest(null)`. Not breaking.
+
+## Package
+
+- [ ] Add `"sideEffects": false` to `package.json`, so bundlers can drop the parts of the package
+      an app doesn't import. Checked: no module runs code with side effects when it loads.
+
+## Tooling
+
+- [ ] Merge Dependabot's pull request #3 into `develop` (Prettier 3.10.2,
+      `@arethetypeswrong/cli` 0.18.6). CI passes on it.
+- [ ] Handle a version that's staged but not yet approved. Re-running the Publish workflow before
+      approving fails with npm's own error from `npm stage publish`, and `npm run release` offers
+      that version as "not yet published". Neither says to approve the staged version instead.
+- [ ] Test `scripts/publish.js`'s decisions (stage or not, move `latest` or not, wait or not).
+      Only `scripts/release-version.js` has tests. Moving the decisions into a pure function, like
+      `movesLatest`, would make them testable.
+- [ ] Make `npm run test:live` work on Windows. It sets `ELITE_LEAGUE_LIVE_TEST=1` with shell
+      syntax that Windows' `cmd` doesn't understand.
 
 ## The docs and the S3 data disagree
 
@@ -35,5 +68,5 @@ clubs }`), not the docs' flat team list.
 
 ## Release
 
-- [ ] Release `1.0.0` stable once the breaking changes above are settled, so they don't land in a
-      `2.0.0` straight after.
+- [ ] Release `1.0.0` stable. The breaking changes planned before it (`protected` methods, no
+      default headers) shipped in `1.0.0-rc.4`.
