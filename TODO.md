@@ -1,38 +1,51 @@
 # TODO
 
-Findings from reviews of the codebase on 2026-12-16, the last after `1.0.0-rc.4`. Completed
-items from earlier reviews have been removed; see `CHANGELOG.md` for what changed.
+Findings from a final sweep of the codebase on 2026-12-16, after `1.0.0-rc.6`. Completed items
+from earlier reviews have been removed; see `CHANGELOG.md` for what changed.
 
-## Documentation
+## Decisions for you
 
-- [x] Update the README for the path argument check. "The `season` and `teamId` arguments accept
-      either a string or a number" should say they must be whole numbers, and that anything else
-      rejects with a `RangeError`.
-- [x] List every error a request can reject with in the README's TypeScript section: `Error` for
-      HTTP and API errors, `RangeError` for an invalid argument, `NotModifiedError` for a 304, and
-      the signal's reason for a cancelled request. It only mentions `Error`.
-- [x] Add `NotModifiedError` to the README's list of what the package exports.
+- [x] Decide on the licence before `1.0.0`. GPL-3.0-or-later requires any app that bundles the SDK
+      and is distributed (such as a club website's JavaScript) to be released under the GPL too.
+      That can put off the single-club sites the team schedules are meant for. MIT, or LGPL to
+      keep changes to the SDK itself open, are common for SDKs.
+- [x] Decide what to do with `getTeamSchedule()`. The API's team files can hold stale entries
+      (the 2025 playoffs file for team 96 lists the third place playoff twice), which
+      `getLeagueSchedule(..., { teamIds })` avoids. Options: keep it with the warning in
+      `docs/API.md`, make it filter the league file instead, or deprecate it.
+- [x] Protect `main` on GitHub: require pull requests and passing CI before merging. It has no
+      branch protection or rules, so anything can be pushed to it directly, and a version tag
+      pushed from it publishes.
 
-## Client
+## Single-team support
 
-- [x] Make the constructor's `headers` argument optional, so `new ScheduleRequest()` works as well
-      as `new ScheduleRequest(null)`. Not breaking.
+- [x] Document that a standings row's `id` is the team ID used everywhere else. `partTeamId` is a
+      different number (Belfast Giants: `id` 91, `partTeamId` 515), so filtering standings on it
+      finds nothing. Add a comment to `StandingsTeam` and a note in `docs/API.md`.
+- [x] Consider a `teamIds` option for `getStandings()`, `getTopScorers()` and `getTopGoalies()`,
+      like `getLeagueSchedule()`'s, so a club site can get its own row, scorers and goalkeepers
+      the same way. Each response already carries the team ID (`id`, `teamId`).
 
-## Package
+## Tests
 
-- [x] Add `"sideEffects": false` to `package.json`, so bundlers can drop the parts of the package
-      an app doesn't import. Checked: no module runs code with side effects when it loads.
+- [ ] Cover `getTeamSeasonSchedule()` and the `teamIds` option in the live API tests. They were
+      only tried by hand against the live data.
+- [ ] Run CI on Node 22.12.0 as well, the oldest version `engines` allows and the first that can
+      `require()` an ES module without a flag. CI only runs the newest 22 and 24.
 
 ## Tooling
 
-- [x] Merge Dependabot's pull request #3 into `develop` (Prettier 3.10.2,
-      `@arethetypeswrong/cli` 0.18.6). CI passes on it.
-- [x] Handle a version that's staged but not yet approved. Re-running the Publish workflow before
-      approving fails with npm's own error from `npm stage publish`, and `npm run release` offers
-      that version as "not yet published". Neither says to approve the staged version instead.
-- [x] Test `scripts/publish.js`'s decisions (stage or not, move `latest` or not, wait or not).
-      Only `scripts/release-version.js` has tests. Moving the decisions into a pure function, like
-      `movesLatest`, would make them testable.
+- [ ] Pin npm's major version in the Publish workflow (`npm install -g npm@12`). `npm@latest`
+      would pick up a future npm 13 with breaking changes on the next release.
+- [ ] Create the GitHub release in the Publish workflow, from the version's `CHANGELOG.md`
+      section, marked as a pre-release for an rc. The releases are made by hand at the moment.
+      Needs `contents: write` on that job.
+
+## Documentation
+
+- [ ] Keep the README and `docs/API.md` from drifting apart. The README repeats much of the
+      reference; consider trimming its method details to a quick start that links to
+      `docs/API.md`.
 
 ## The docs and the S3 data disagree
 

@@ -8,7 +8,12 @@ export type StandingsGroup = {
 };
 
 export type StandingsTeam = {
+    /** The team's ID, the same as a match's `home.id` or `guest.id` and the `teamId` arguments. */
     id: number;
+    /**
+     * The team's entry in this competition and season, so it changes each season: not the team ID
+     * (Belfast Giants are `id` 91, with `partTeamId` 515 in the 2025 league and 516 in its cup).
+     */
     partTeamId: number;
     name: string;
     teamOriginal: string;

@@ -4,11 +4,22 @@ An ES module SDK for retrieving schedules, standings and match details from the
 Elite League API. Requests use the API's public JSON endpoints and return parsed response
 data. TypeScript types are included.
 
-The package is ESM-only. From CommonJS, load it with `await import()`.
+It works with both `import` and `require()`:
+
+```js
+import { ScheduleRequest } from '@prolificjones82/elite-league-js';
+// or, from CommonJS
+const { ScheduleRequest } = require('@prolificjones82/elite-league-js');
+```
+
+The package is an ES module. `require()` loads it through Node's built-in support for requiring
+ES modules, which needs Node.js 22.12 or later. In a CommonJS TypeScript project, set
+`"module": "nodenext"` (or `"node20"`) in `tsconfig.json`; the older `"node16"` setting makes
+TypeScript reject the `require()`.
 
 ## Requirements
 
-- Node.js 22 or later
+- Node.js 22.12 or later
 
 ## Installation
 
@@ -50,11 +61,16 @@ console.log(standings);
 
 ### Available methods
 
-- `getLeagueSchedule(league, season)` returns a schedule with a `matches` array.
+[docs/API.md](docs/API.md) describes every method, option, enum and type in full.
+
+- `getLeagueSchedule(league, season, options?)` returns a schedule with a `matches` array.
+  `options.teamIds` keeps only the matches of one or more teams.
+- `getTeamSeasonSchedule(season, teamIds)` returns the teams' matches in every competition of
+  the season (league, Challenge Cup and playoffs), sorted by start time.
 - `getTeamSchedule(league, season, teamId)` returns a team's schedule with a
   `matches` array.
-- `getStandings(league, season)` returns an array of standings groups. Each
-  group contains a `clubs` array.
+- `getStandings(league, season, options?)` returns an array of standings groups. Each
+  group contains a `clubs` array. `options.teamIds` keeps only those teams' rows.
 
 Each match's `status` is returned as a display-friendly `GameStatus` value
 (for example `'Result'` rather than the API's `AFTER_MATCH`), so you can
@@ -88,6 +104,47 @@ time, an hour ahead of UK time. Pass the zone to `toDate()`:
 
 ```ts
 const shotTime = toDate(shot.real_date, { timeZone: 'Europe/Prague' });
+```
+
+### Single-team websites
+
+To find your team's ID and save it to your project's `.env` file, run:
+
+```sh
+npx set-elite-league-team
+```
+
+It lists the teams in the current EIHL season, asks for your team's number, and sets
+`ELITE_LEAGUE_DEFAULT_TEAM_ID` in the `.env` in the folder you run it from (creating the file if
+there isn't one, and keeping its other lines).
+
+To show one club's fixtures and results, pass its team ID. Read it from your own configuration;
+the package doesn't read environment variables itself:
+
+```js
+const teamId = Number(process.env.ELITE_LEAGUE_DEFAULT_TEAM_ID);
+
+// One competition
+const { matches } = await scheduleRequest.getLeagueSchedule(League.EIHL, 2025, {
+    teamIds: [teamId],
+});
+
+// The whole season: league, Challenge Cup and playoffs, sorted by start time
+const season = await scheduleRequest.getTeamSeasonSchedule(2025, teamId);
+```
+
+`getTeamSeasonSchedule()` skips a competition with no schedule yet, such as the playoffs early in
+a season, and each match's `league_id` says which competition it's in. Both methods take several
+team IDs, e.g. `[96, 98]`.
+
+The same `teamIds` option gives your club's row in the table, and its scorers and goalkeepers:
+
+```js
+const [group] = await standingsRequest.getStandings(League.EIHL, 2025, { teamIds: [teamId] });
+const [club] = group.clubs; // keeps its league position, e.g. club.position === 8
+
+const scorers = await statsRequest.getTopScorers(League.EIHL, 2025, { teamIds: [teamId] });
+const goalies = await statsRequest.getTopGoalies(League.EIHL, 2025, { teamIds: [teamId] });
 ```
 
 ### Match details
@@ -171,9 +228,10 @@ send a CORS preflight first.
 - `getTeamPlayerStats(league, season, teamId)` returns an array of a team's
   players with their statistics for the season, in the same shape as
   `getPlayerStats()`.
-- `getTopScorers(league, season)` returns an array of the league's scorers,
-  sorted by points.
-- `getTopGoalies(league, season)` returns an array of the league's goalkeepers.
+- `getTopScorers(league, season, options?)` returns an array of the league's scorers,
+  sorted by points. `options.teamIds` keeps only those teams' scorers.
+- `getTopGoalies(league, season, options?)` returns an array of the league's goalkeepers.
+  `options.teamIds` keeps only those teams' goalkeepers.
 
 ```js
 import { StatsRequest } from '@prolificjones82/elite-league-js';
@@ -318,3 +376,7 @@ The package's trusted publisher on npmjs.com must name this repository and the w
 `publish.yml`, and allow `npm dist-tag`. Staging (`npm stage publish`) is always allowed.
 
 See [CHANGELOG.md](CHANGELOG.md) for release notes.
+
+## Licence
+
+[MIT](LICENSE)

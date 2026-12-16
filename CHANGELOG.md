@@ -7,6 +7,35 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.0-rc.6] - 2026-12-16
+
+### Added
+
+- A `set-elite-league-team` command (`npx set-elite-league-team`) that lists the current season's
+  EIHL teams, asks for yours, and saves its ID to `.env` as `ELITE_LEAGUE_DEFAULT_TEAM_ID`.
+
+- `getLeagueSchedule()` takes a `teamIds` option, to return only the matches of one or more teams.
+- `ScheduleRequest.getTeamSeasonSchedule(season, teamIds)` returns the teams' matches in every
+  competition of a season (league, Challenge Cup and playoffs), sorted by start time. A
+  competition with no schedule yet adds no matches.
+- `getStandings()`, `getTopScorers()` and `getTopGoalies()` take the same `teamIds` option, to
+  return only those teams' rows (keeping their league position), scorers and goalkeepers.
+- `TeamOptions`, `ScheduleOptions` and `TeamIds` types.
+- [docs/API.md](docs/API.md), a reference for every public method, option, enum and type.
+- The package can be loaded with `require()` from CommonJS, through Node's support for requiring
+  ES modules. In TypeScript, this needs `"module": "nodenext"` or `"node20"`.
+
+### Changed
+
+- **The licence is now MIT** (was GPL-3.0-or-later), so the SDK can be used in any project,
+  including closed-source websites, as long as the copyright notice is kept. Versions published
+  before `1.0.0-rc.6` keep their GPL licence.
+- `getTeamSchedule()` reads the competition's schedule and keeps the team's matches, instead of
+  the API's file for the team, which can hold stale entries (the 2025 playoffs file for team 96
+  lists the third place playoff twice). It takes the same arguments and returns the same shape.
+- **Breaking:** requires Node.js 22.12 or later, the first Node 22 release that can `require()`
+  an ES module without a flag.
+
 ## [1.0.0-rc.5] - 2026-12-16
 
 ### Changed
@@ -165,9 +194,10 @@ First release, published to npm as `@prolificjones82/elite-league-js` under the 
 - The built package now loads in plain Node.js. Relative imports in the output have explicit
   `.js` extensions (`NodeNext` module resolution).
 
-[Unreleased]: https://github.com/prolificjones82/elite-league-js/compare/1.0.0-rc.5...HEAD
+[Unreleased]: https://github.com/prolificjones82/elite-league-js/compare/1.0.0-rc.6...HEAD
+[1.0.0-rc.6]: https://github.com/prolificjones82/elite-league-js/compare/1.0.0-rc.5...1.0.0-rc.6
 [1.0.0-rc.5]: https://github.com/prolificjones82/elite-league-js/compare/1.0.0-rc.4...1.0.0-rc.5
 [1.0.0-rc.4]: https://github.com/prolificjones82/elite-league-js/compare/1.0.0-rc.3...1.0.0-rc.4
 [1.0.0-rc.3]: https://github.com/prolificjones82/elite-league-js/compare/v1.0.0-rc.2...1.0.0-rc.3
-[1.0.0-rc.2]: https://github.com/prolificjones82/elite-league-js/compare/v1.0.0-rc.1...v1.0.0-rc.2
-[1.0.0-rc.1]: https://github.com/prolificjones82/elite-league-js/releases/tag/v1.0.0-rc.1
+[1.0.0-rc.2]: https://github.com/prolificjones82/elite-league-js/compare/1.0.0-rc.1...v1.0.0-rc.2
+[1.0.0-rc.1]: https://github.com/prolificjones82/elite-league-js/releases/tag/1.0.0-rc.1

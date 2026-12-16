@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
@@ -19,6 +19,24 @@ test('built package imports in plain Node without a custom loader', () => {
     assert.equal(
         output.trim(),
         'EventType,GameInfoRequest,GameStatus,League,NotModifiedError,PenaltyType,ScheduleRequest,StandingsRequest,StatsRequest,toDate',
+    );
+});
+
+test('built package loads with require() from CommonJS', () => {
+    const result = spawnSync(
+        process.execPath,
+        [
+            '--input-type=commonjs',
+            '-e',
+            "const m = require('@prolificjones82/elite-league-js'); console.log(Object.keys(m).sort().join(','), m.League.EIHL);",
+        ],
+        { cwd: root, encoding: 'utf8' },
+    );
+
+    assert.equal(result.stderr, '', 'no error or warning');
+    assert.equal(
+        result.stdout.trim(),
+        'EventType,GameInfoRequest,GameStatus,League,NotModifiedError,PenaltyType,ScheduleRequest,StandingsRequest,StatsRequest,toDate 3',
     );
 });
 
