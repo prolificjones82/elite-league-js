@@ -39,6 +39,10 @@ function capture(command, args) {
     return { ok: result.status === 0, stdout: result.stdout.trim(), stderr: result.stderr.trim() };
 }
 
+function tagOnGitHub(tag) {
+    return capture('git', ['ls-remote', '--exit-code', '--tags', 'origin', `refs/tags/${tag}`]).ok;
+}
+
 function readPackage() {
     return JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
 }
@@ -69,7 +73,11 @@ async function chooseVersion(current, published) {
     const options = [];
 
     if (!published.includes(current)) {
-        options.push({ label: 'current (not yet published)', version: current });
+        // A pushed tag means the Publish workflow may have staged it already, waiting for approval
+        const label = tagOnGitHub(current)
+            ? 'current (not live: tag already pushed, so it may be staged on npmjs.com waiting for approval)'
+            : 'current (not yet published)';
+        options.push({ label, version: current });
     }
     options.push(...nextVersions(current).filter(({ version }) => !published.includes(version)));
 
@@ -168,19 +176,13 @@ async function main() {
     }
 
     // Pushing a tag that's already on GitHub doesn't start the publish workflow
-    const tagWasPushed = capture('git', [
-        'ls-remote',
-        '--exit-code',
-        '--tags',
-        'origin',
-        `refs/tags/${tag}`,
-    ]).ok;
+    const tagWasPushed = tagOnGitHub(tag);
 
     run('git', ['push', '--follow-tags', 'origin', RELEASE_BRANCH]);
 
     if (tagWasPushed) {
         console.log(
-            `\nThe tag ${tag} was already on GitHub, so the push didn't start a publish. Start it by hand: Actions > Publish > Run workflow, with ${tag} under "Use workflow from".`,
+            `\nThe tag ${tag} was already on GitHub, so the push didn't start a publish. If ${tag} is staged on npmjs.com, approve it there. Otherwise start the workflow by hand: Actions > Publish > Run workflow, with ${tag} under "Use workflow from".`,
         );
     } else {
         console.log(`\nPushed ${tag}. ${publishes}. Follow it in the repository's Actions tab.`);

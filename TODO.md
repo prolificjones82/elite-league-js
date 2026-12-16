@@ -25,9 +25,9 @@ items from earlier reviews have been removed; see `CHANGELOG.md` for what change
 
 ## Tooling
 
-- [ ] Merge Dependabot's pull request #3 into `develop` (Prettier 3.10.2,
+- [x] Merge Dependabot's pull request #3 into `develop` (Prettier 3.10.2,
       `@arethetypeswrong/cli` 0.18.6). CI passes on it.
-- [ ] Handle a version that's staged but not yet approved. Re-running the Publish workflow before
+- [x] Handle a version that's staged but not yet approved. Re-running the Publish workflow before
       approving fails with npm's own error from `npm stage publish`, and `npm run release` offers
       that version as "not yet published". Neither says to approve the staged version instead.
 - [ ] Test `scripts/publish.js`'s decisions (stage or not, move `latest` or not, wait or not).
