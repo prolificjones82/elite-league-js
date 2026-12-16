@@ -40,7 +40,7 @@ Findings from a review of the codebase on 2026-12-16. Completed items from the e
 - [x] Only print `git tag -d <tag>` in the release script's publish-failure message when the
       script created the tag. When the tag already existed (as it did for `1.0.0-rc.3`, which
       was pushed before publishing), deleting it locally is the wrong advice.
-- [ ] Consider Dependabot for GitHub Actions and npm dev dependencies. `npm audit` is clean
+- [x] Consider Dependabot for GitHub Actions and npm dev dependencies. `npm audit` is clean
       today (0 vulnerabilities).
 - [ ] Consider publishing from GitHub Actions with npm trusted publishing and provenance, instead
       of from a local machine. It removes the long-lived local npm login, and the one-time
