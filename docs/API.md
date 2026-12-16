@@ -131,6 +131,10 @@ The league table.
 
 - Returns: `Promise<Standings>`, an array of groups (`StandingsGroup`). Each group has a `clubs`
   array of `StandingsTeam`, with each club's position, points, games and goals.
+- A club's `id` is its team ID, as used in schedules and the other methods, so
+  `clubs.find((club) => club.id === teamId)` finds your team's row. `partTeamId` is the team's entry in
+  that competition and season, and changes with each (Belfast Giants are `id` 91, with
+  `partTeamId` 515 in the 2025 league and 516 in the 2025 Challenge Cup).
 - Fetches: `/table/{season}/{league}.json`
 
 ### `GameInfoRequest`

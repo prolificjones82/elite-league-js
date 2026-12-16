@@ -13,13 +13,13 @@ from earlier reviews have been removed; see `CHANGELOG.md` for what changed.
       (the 2025 playoffs file for team 96 lists the third place playoff twice), which
       `getLeagueSchedule(..., { teamIds })` avoids. Options: keep it with the warning in
       `docs/API.md`, make it filter the league file instead, or deprecate it.
-- [ ] Protect `main` on GitHub: require pull requests and passing CI before merging. It has no
+- [x] Protect `main` on GitHub: require pull requests and passing CI before merging. It has no
       branch protection or rules, so anything can be pushed to it directly, and a version tag
       pushed from it publishes.
 
 ## Single-team support
 
-- [ ] Document that a standings row's `id` is the team ID used everywhere else. `partTeamId` is a
+- [x] Document that a standings row's `id` is the team ID used everywhere else. `partTeamId` is a
       different number (Belfast Giants: `id` 91, `partTeamId` 515), so filtering standings on it
       finds nothing. Add a comment to `StandingsTeam` and a note in `docs/API.md`.
 - [ ] Consider a `teamIds` option for `getStandings()`, `getTopScorers()` and `getTopGoalies()`,
