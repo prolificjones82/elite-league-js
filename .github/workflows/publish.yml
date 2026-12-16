@@ -1,5 +1,6 @@
-# Publishes to npm when `npm run release` pushes a version tag (1.0.0, 1.0.0-rc.4), using npm
+# Stages a version on npm when `npm run release` pushes its tag (1.0.0, 1.0.0-rc.4), using npm
 # trusted publishing: npm checks this workflow's OIDC token, so no npm token is stored anywhere.
+# The version goes live when a maintainer approves it on npmjs.com (Staged Packages tab).
 # On npmjs.com, the package's trusted publisher must name this repository and `publish.yml`, and
 # allow `npm dist-tag` (used to move `latest` until the first stable release).
 name: Publish
@@ -22,8 +23,10 @@ concurrency:
 
 jobs:
     publish:
-        name: Publish to npm
+        name: Stage on npm
         runs-on: ubuntu-latest
+        # Includes up to 30 minutes waiting for approval before moving `latest`
+        timeout-minutes: 45
         permissions:
             contents: read
             id-token: write
@@ -40,7 +43,8 @@ jobs:
               with:
                   node-version: 24
 
-            - name: Update npm (trusted publishing needs npm 11.5.1 or later)
+            # Staged publishing needs npm 11.15.0 or later, and dist-tags over OIDC 12.2.0
+            - name: Update npm
               run: npm install -g npm@latest
 
             - name: Install dependencies
@@ -58,5 +62,5 @@ jobs:
             - name: Lint package exports and types
               run: npm run lint:package
 
-            - name: Publish
+            - name: Stage, and move latest once approved
               run: node scripts/publish.js
