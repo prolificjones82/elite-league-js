@@ -287,17 +287,23 @@ prerelease or stable version (and the current version if it isn't on npm yet). I
 and tags the bump (`X.Y.Z`, with no `v`) and pushes the commit and tag.
 
 Pushing the tag starts the Publish workflow (`.github/workflows/publish.yml`), which runs the
-checks again and publishes to npm with
-[trusted publishing](https://docs.npmjs.com/trusted-publishers): no npm login, token or one-time
-password, and each version gets a provenance statement. Prereleases go under their id (e.g.
-`rc`), stable versions under `latest`. Until the first stable version is published, a prerelease
-also moves `latest`, so a plain `npm install` gets the newest prerelease.
+checks again and stages the version on npm with
+[trusted publishing](https://docs.npmjs.com/trusted-publishers) (no npm login or token) and a
+provenance statement. A staged version isn't public until you approve it: on npmjs.com, open the
+package's **Staged Packages** tab and click **Approve** (this asks for your second factor), or run
+`npm stage approve <stage-id>`. Prereleases are staged under their id (e.g. `rc`), stable
+versions under `latest`.
 
-If a publish fails, fix the cause and re-run the workflow from the repository's Actions tab. To
-publish a tag that's already on GitHub, open Actions > Publish > Run workflow and pick the tag
-under "Use workflow from".
+Until the first stable version is published, a prerelease also moves `latest`, so a plain
+`npm install` gets the newest prerelease. The workflow waits up to 30 minutes for your approval
+and then moves it. If you approve later, re-run the workflow from the repository's Actions tab:
+for a version that's already live, it only moves `latest`.
+
+If a run fails, fix the cause and re-run it from the Actions tab. To run it for a tag that's
+already on GitHub, open Actions > Publish > Run workflow and pick the tag under "Use workflow
+from".
 
 The package's trusted publisher on npmjs.com must name this repository and the workflow file
-`publish.yml`, and allow `npm dist-tag`.
+`publish.yml`, and allow `npm dist-tag`. Staging (`npm stage publish`) is always allowed.
 
 See [CHANGELOG.md](CHANGELOG.md) for release notes.

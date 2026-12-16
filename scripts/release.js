@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * Release the package: tag a version and push it, so GitHub Actions publishes it to npm
- * (.github/workflows/publish.yml, which runs scripts/publish.js).
+ * Release the package: tag a version and push it, so GitHub Actions stages it on npm
+ * (.github/workflows/publish.yml, which runs scripts/publish.js) for you to approve.
  *
  *   npm run release              # check, test, build, choose a version, tag, push
  *   npm run release -- --dry-run # everything except bumping, tagging and pushing
@@ -11,9 +11,10 @@
  *   2. Run the type check, format check, tests (which build) and package lint.
  *   3. Ask which version to release (the current one is only offered if it isn't on npm yet).
  *   4. Commit the bump and tag it X.Y.Z, with no `v` (`npm version`), or tag the current version.
- *   5. Push the commit and tag to origin. The tag starts the publish workflow, which publishes
- *      under the prerelease id as dist-tag (e.g. `alpha`) or `latest`. Until the first stable
- *      version is published, a prerelease also moves `latest`.
+ *   5. Push the commit and tag to origin. The tag starts the publish workflow, which stages it
+ *      under the prerelease id as dist-tag (e.g. `alpha`) or `latest`. It goes live when you
+ *      approve it on npmjs.com. Until the first stable version is published, the workflow also
+ *      moves `latest` to a prerelease once it's approved.
  */
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -147,7 +148,7 @@ async function main() {
 
     const { version, distTag, moveLatest } = release;
     const tag = version;
-    const publishes = `GitHub Actions publishes it under "${distTag}"${moveLatest ? ' and moves "latest"' : ''}`;
+    const publishes = `GitHub Actions stages it under "${distTag}" for you to approve on npmjs.com${moveLatest ? ', then moves "latest"' : ''}`;
 
     if (dryRun) {
         console.log(
