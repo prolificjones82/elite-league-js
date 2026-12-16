@@ -32,6 +32,9 @@
     "author": "Lee Jones <mail@leejones.me.uk>",
     "type": "module",
     "sideEffects": false,
+    "bin": {
+        "set-elite-league-team": "./bin/set-elite-league-team.js"
+    },
     "main": "./dist/index.js",
     "types": "./dist/index.d.ts",
     "exports": {
@@ -47,6 +50,7 @@
         "access": "public"
     },
     "files": [
+        "bin",
         "dist",
         "src"
     ],

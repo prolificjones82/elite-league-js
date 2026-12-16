@@ -108,6 +108,16 @@ const shotTime = toDate(shot.real_date, { timeZone: 'Europe/Prague' });
 
 ### Single-team websites
 
+To find your team's ID and save it to your project's `.env` file, run:
+
+```sh
+npx set-elite-league-team
+```
+
+It lists the teams in the current EIHL season, asks for your team's number, and sets
+`ELITE_LEAGUE_DEFAULT_TEAM_ID` in the `.env` in the folder you run it from (creating the file if
+there isn't one, and keeping its other lines).
+
 To show one club's fixtures and results, pass its team ID. Read it from your own configuration;
 the package doesn't read environment variables itself:
 

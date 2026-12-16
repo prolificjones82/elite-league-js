@@ -11,6 +11,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- A `set-elite-league-team` command (`npx set-elite-league-team`) that lists the current season's
+  EIHL teams, asks for yours, and saves its ID to `.env` as `ELITE_LEAGUE_DEFAULT_TEAM_ID`.
+
 - `getLeagueSchedule()` takes a `teamIds` option, to return only the matches of one or more teams.
 - `ScheduleRequest.getTeamSeasonSchedule(season, teamIds)` returns the teams' matches in every
   competition of a season (league, Challenge Cup and playoffs), sorted by start time. A

@@ -18,6 +18,7 @@ const { ScheduleRequest, League } = require('@prolificjones82/elite-league-js');
 - [Enums](#enums): [`League`](#league), [`GameStatus`](#gamestatus), [`EventType`](#eventtype),
   [`PenaltyType`](#penaltytype)
 - [`toDate()`](#todate)
+- [`set-elite-league-team` command](#set-elite-league-team-command)
 - [Types](#types)
 
 ## Arguments
@@ -303,6 +304,24 @@ Turns an API date into a `Date`.
 
 Don't pass the API's dates to `new Date()`: it reads them in the machine's time zone, which is
 wrong outside the UK.
+
+## `set-elite-league-team` command
+
+```sh
+npx set-elite-league-team
+```
+
+Finds your team's ID and saves it to `.env`, for single-club sites:
+
+1. Lists the teams in the current EIHL season's standings, numbered from 1 and sorted by name.
+   Before a new season has standings, it uses last season's.
+2. Asks for your team's number. An invalid answer asks again; `q` or an empty answer cancels and
+   leaves `.env` alone.
+3. Sets `ELITE_LEAGUE_DEFAULT_TEAM_ID` in the `.env` file in the current folder: it replaces an
+   existing value, or adds the line, or creates the file. Other lines are kept.
+
+Your app then reads the value itself, e.g. `Number(process.env.ELITE_LEAGUE_DEFAULT_TEAM_ID)` with
+`node --env-file=.env`. The package doesn't read environment variables.
 
 ## Types
 
