@@ -3,7 +3,7 @@
     "version": "1.0.0-rc.3",
     "description": "Elite League API SDK in JS",
     "scripts": {
-        "start": "tsc -p tsconfig.json --watch",
+        "start": "node scripts/watch.js",
         "clean": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"",
         "build": "npm run clean && tsc -p tsconfig.json && tsc-alias -p tsconfig.json",
         "check": "tsc --noEmit -p tsconfig.json",

@@ -35,6 +35,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `npm run build` now empties `dist/` first, so files built from deleted source files are no
   longer left behind and published.
+- `npm start` now builds a `dist/` that Node can load. It ran `tsc --watch` alone, so the rebuilt
+  files were missing the `.js` on their imports. It now runs `tsc-alias` in watch mode alongside
+  it.
 
 ## [1.0.0-rc.3] - 2026-12-15
 

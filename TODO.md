@@ -33,7 +33,7 @@ Findings from a review of the codebase on 2026-12-16. Completed items from the e
 
 ## Tooling
 
-- [ ] Fix `npm start`. It runs `tsc --watch` without `tsc-alias`, so the watched `dist/` has
+- [x] Fix `npm start`. It runs `tsc --watch` without `tsc-alias`, so the watched `dist/` has
       imports without `.js` that Node can't load. `tsc-alias` has a watch mode (`-w`).
 - [ ] Update `actions/checkout` and `actions/setup-node` from v4 to v5 in
       `.github/workflows/ci.yml`. GitHub warns that v4 runs on the deprecated Node 20.
