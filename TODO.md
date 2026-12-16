@@ -30,7 +30,7 @@ items from earlier reviews have been removed; see `CHANGELOG.md` for what change
 - [x] Handle a version that's staged but not yet approved. Re-running the Publish workflow before
       approving fails with npm's own error from `npm stage publish`, and `npm run release` offers
       that version as "not yet published". Neither says to approve the staged version instead.
-- [ ] Test `scripts/publish.js`'s decisions (stage or not, move `latest` or not, wait or not).
+- [x] Test `scripts/publish.js`'s decisions (stage or not, move `latest` or not, wait or not).
       Only `scripts/release-version.js` has tests. Moving the decisions into a pure function, like
       `movesLatest`, would make them testable.
 - [ ] Make `npm run test:live` work on Windows. It sets `ELITE_LEAGUE_LIVE_TEST=1` with shell
