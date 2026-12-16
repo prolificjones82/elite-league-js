@@ -150,13 +150,16 @@ for (const player of players) {
 
 ### Request headers
 
-Every request sends `Cache-Control: no-cache` and `Content-Type: application/json`.
-Pass an object of headers to the constructor to add to or override them, or
-`null` to use only the defaults:
+Requests send no headers of their own. They ask the browser to check with the API for a newer
+copy each time (fetch's `cache: 'no-cache'`), so a browser never shows a feed it cached earlier.
+Pass an object of headers to the constructor to send with every request, or `null` for none:
 
 ```js
-const scheduleRequest = new ScheduleRequest({ 'Cache-Control': 'max-age=60' });
+const scheduleRequest = new ScheduleRequest({ Accept: 'application/json' });
 ```
+
+In a browser, any header other than a few standard ones (such as `Accept`) makes every request
+send a CORS preflight first.
 
 ### Season stats
 

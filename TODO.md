@@ -22,7 +22,7 @@ Findings from a review of the codebase on 2026-12-16. Completed items from the e
       validation above), and `getHeaders()` hands out the client's own `Headers` object for
       callers to change. Breaking, so do it before `1.0.0`. Done: `getHeaders()` stayed public and
       returns a copy instead, as does `setHeaders()`.
-- [ ] Drop the default `Content-Type: application/json` header. A GET has no body, so it means
+- [x] Drop the default `Content-Type: application/json` header. A GET has no body, so it means
       nothing, and with `Cache-Control` it makes every browser request send a CORS preflight
       first (S3 allows it, but it's an extra round trip). Decide whether `Cache-Control: no-cache`
       should stay a default: it makes every cache on the way revalidate. The mocked tests assert

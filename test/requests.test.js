@@ -25,10 +25,10 @@ async function assertRequest(t, request, invoke, expectedPath) {
     assert.equal(calls.length, 1);
     assert.equal(calls[0][0], `${baseUrl}${expectedPath}`);
     assert.equal(calls[0][1].method, 'get');
-    assert.deepEqual(Object.fromEntries(new Headers(calls[0][1].headers)), {
-        'cache-control': 'no-cache',
-        'content-type': 'application/json',
-    });
+    assert.deepEqual(Object.fromEntries(new Headers(calls[0][1].headers)), {});
+    assert.equal(calls[0][1].cache, 'no-cache');
+    // A real Request rejects unknown options, so this checks them on each Node version CI runs
+    assert.equal(new Request(calls[0][0], calls[0][1]).cache, 'no-cache');
     assert.equal('body' in calls[0][1], false);
 }
 
@@ -348,7 +348,7 @@ test('request methods reject API errors returned in a successful HTTP response',
     });
 });
 
-test('constructor headers are sent with requests and override the defaults', async (t) => {
+test('constructor headers are sent with requests', async (t) => {
     const calls = [];
     t.mock.method(globalThis, 'fetch', async (...args) => {
         calls.push(args);
@@ -362,7 +362,6 @@ test('constructor headers are sent with requests and override the defaults', asy
 
     assert.deepEqual(Object.fromEntries(new Headers(calls[0][1].headers)), {
         'cache-control': 'max-age=60',
-        'content-type': 'application/json',
         'x-api-client': 'test',
     });
 });
@@ -456,8 +455,6 @@ test('setHeaders stores the headers for later requests', async (t) => {
     await request.getStandings(3, 2025);
 
     assert.deepEqual(Object.fromEntries(new Headers(calls[0][1].headers)), {
-        'cache-control': 'no-cache',
-        'content-type': 'application/json',
         'x-api-client': 'test',
     });
 });
@@ -476,8 +473,6 @@ test('getHeaders and setHeaders return copies that do not change the client', as
     await request.getStandings(3, 2025);
 
     assert.deepEqual(Object.fromEntries(new Headers(calls[0][1].headers)), {
-        'cache-control': 'no-cache',
-        'content-type': 'application/json',
         'x-api-client': 'test',
     });
     assert.equal(request.getHeaders().get('x-api-client'), 'test');

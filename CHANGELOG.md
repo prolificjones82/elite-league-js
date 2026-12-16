@@ -21,6 +21,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `getHeaders()` and `setHeaders()` now return a copy of the client's headers as a `Headers`
   object, so changing the result no longer changes the headers sent with later requests. Use
   `setHeaders()` to change them.
+- Requests no longer send `Cache-Control: no-cache` or `Content-Type: application/json` by
+  default. They use fetch's `cache: 'no-cache'` option instead, so a browser still checks for a
+  newer copy of each feed, but no longer sends a CORS preflight before every request. Pass
+  headers to the constructor or `setHeaders()` to send them again.
 
 ### Added
 

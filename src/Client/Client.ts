@@ -1,4 +1,4 @@
-import { BASE_URL, CONTENT_TYPE } from '../Constants';
+import { BASE_URL } from '../Constants';
 import { NotModifiedError } from './NotModifiedError';
 import type { RequestOptions } from './RequestOptions';
 
@@ -6,13 +6,7 @@ export abstract class Client {
     private headers: Headers;
 
     constructor(headers: HeadersInit | null) {
-        this.headers = this.mergeHeaders(
-            {
-                'Cache-Control': 'no-cache',
-                'Content-Type': CONTENT_TYPE,
-            },
-            headers ?? {},
-        );
+        this.headers = this.mergeHeaders(headers ?? {});
     }
 
     /**
@@ -75,6 +69,10 @@ export abstract class Client {
         const params: RequestInit = {
             method,
             headers: requestHeaders,
+            // S3 sends no Cache-Control, so a browser would otherwise guess how long to keep a
+            // feed. This makes it check with S3 each time (a cheap 304 when nothing changed)
+            // without a custom header, so browser requests need no CORS preflight.
+            cache: 'no-cache',
         };
 
         if (options?.signal) params.signal = options.signal;
